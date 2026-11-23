@@ -507,6 +507,58 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:1
  .report-year-control{width:100%;max-width:none}
 }
 
+
+/* Fix: make the entire Yearly/Monthly report selector a single full-size hit area. */
+.report-year-control{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  width:220px;
+  min-width:150px;
+  max-width:220px;
+  height:50px!important;
+  min-height:50px!important;
+  overflow:hidden;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.report-year-control .filter-icon,
+.report-year-control .filter-chevron{
+  pointer-events:none!important;
+  z-index:1!important;
+}
+.report-year-control select{
+  position:absolute!important;
+  inset:0!important;
+  z-index:3!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  padding:0 38px 0 42px!important;
+  border:0!important;
+  border-radius:inherit!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:transparent!important;
+  cursor:pointer!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  .report-year-control{
+    width:100%!important;
+    max-width:none!important;
+    height:50px!important;
+    min-height:50px!important;
+  }
+  .report-year-control select{
+    padding-left:42px!important;
+    padding-right:38px!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -727,7 +779,15 @@ function renderDashboard(){
  const threeMonths=flights.filter(f=>(f.date||'')>=last3StartKey&&(f.date||'')<=last3EndKey);
  const last12StartKey=isoLocal(new Date(now.getFullYear(),now.getMonth()-12,1));
  const twelveMonths=flights.filter(f=>(f.date||'')>=last12StartKey&&(f.date||'')<=isoLocal(now));
- const se=flights.filter(f=>!isME(f)),me=flights.filter(isME),lastDual=latestDate(flights,f=>(+f.dual||0)>0),afterDual=lastDual?sum('duration',flights.filter(f=>(f.date||'')>lastDual)):sum('duration');
+ const se=flights.filter(f=>!isME(f)),me=flights.filter(isME);
+ // Entry sequence, not flight date, determines what happened after the latest Dual entry.
+ // Legacy records without entryOrder fall back to their existing serialNumber, then array order.
+ const entrySequence=f=>Number.isFinite(Number(f.entryOrder))&&f.entryOrder!==''?Number(f.entryOrder):(Number(f.serialNumber)||flights.indexOf(f)+1);
+ const dualEntries=flights.filter(f=>(Number(f.dual)||0)>0);
+ const latestDualEntry=dualEntries.reduce((latest,f)=>!latest||entrySequence(f)>entrySequence(latest)?f:latest,null);
+ const latestDualSequence=latestDualEntry?entrySequence(latestDualEntry):-Infinity;
+ // Count only PIC time from PIC entries saved after that Dual entry.
+ const afterDual=flights.reduce((total,f)=>total+(entrySequence(f)>latestDualSequence?(Number(f.pic)||0):0),0);
  const lastEmergency=latestDate(flights,f=>f.emergencySortie===true||f.emergencySortie==='true'||f.emergencySortie==='yes');
  const statItems=[['Last flown date',latestDate(flights)?fmtDate(latestDate(flights)):'—'],['Last emergencies sortie date',lastEmergency?fmtDate(lastEmergency):'—'],['Hours after last dual sortie',timeStr(afterDual)],['Total hrs (SE + ME)',`${h('duration',se)} + ${h('duration',me)} = ${h('duration')}`],['1st week flying hours',timeStr(weekTotal(1))],['2nd week flying hours',timeStr(weekTotal(2))],['3rd week flying hours',timeStr(weekTotal(3))],['4th week flying hours',timeStr(weekTotal(4))],['Hours in current month',h('duration',monthFlights)],['Hours in last three months',h('duration',threeMonths)],['Total PIC',h('pic')],['Local PIC',h('localPic')],['Total IF (SE + ME)',`${timeStr(sum('instrument',se)+sum('simulatedInstrument',se))} + ${timeStr(sum('instrument',me)+sum('simulatedInstrument',me))} = ${timeStr(sum('instrument')+sum('simulatedInstrument'))}`],['Night PIC',h('nightPic')],['Cross country dual',h('crossCountryDual')],['Cross Country PIC',h('crossCountryPic')],['Day Dual',h('dayDual')],['Night Dual',h('nightDual')]];
  $('#statusStats').innerHTML=statItems.map(([label,value])=>`<div class="stat"><div class="label">${safe(label)}</div><div class="value" style="font-size:${String(value).length>16?'17px':'22px'}">${safe(value)}</div>${label==='Last emergencies sortie date'&&lastEmergency?`<div class="rf-badge" style="display:inline-block;margin-top:8px">${safe(daysSince(lastEmergency))} days ago</div>`:label==='Last flown date'&&latestDate(flights)?`<div class="rf-badge" style="display:inline-block;margin-top:8px">${safe(daysSince(latestDate(flights)))} days ago</div>`:''}</div>`).join('');
@@ -836,7 +896,7 @@ function openFlight(id=null){
  <div class="field span2"><label>Instructional Exercise</label><textarea name="remarks">${safe(v('remarks'))}</textarea></div>
  </div><p class="muted small">Use HH:MM for all time fields, e.g. 1:25. Leave a category blank or enter 0:00 if it does not apply.</p><div class="toolbar"><button class="primary" type="submit">Save flight</button><button type="button" id="cancelFlight">Cancel</button></div></form></div></div>`;
  $('#closeModal').onclick=$('#cancelFlight').onclick=()=>$('#modalRoot').innerHTML='';
- $('#flightForm').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),o={};for(let k of fields)o[k]=fd.get(k)||'';if(!o.date||!String(o.duration).trim()){toast('Enter the date and total flight time.');return}o.id=id||uid();o.date=normalDate(o.date);if(f.entryDate!==undefined)o.entryDate=f.entryDate;o.arrivalDate=normalDate(o.arrivalDate||o.date);o.instructor=String(o.pilotInCommand||legacyPIC||'');for(let k of ['duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument'])o[k]=parseTime(o[k]);o.emergencySortie=o.emergencySortie==='yes';for(let k of ['takeoffs','landings'])o[k]=Number(o[k])||0;o.registration=String(o.registration).trim().toUpperCase();o.serialNumber=f.serialNumber||String(Math.max(0,...flights.map(x=>Number(x.serialNumber)||0))+1);await saveDB(o);$('#modalRoot').innerHTML='';await refresh();toast('Flight saved locally.')};
+ $('#flightForm').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),o={};for(let k of fields)o[k]=fd.get(k)||'';if(!o.date||!String(o.duration).trim()){toast('Enter the date and total flight time.');return}o.id=id||uid();o.date=normalDate(o.date);if(id){o.entryOrder=Number(f.entryOrder)||Number(f.serialNumber)||flights.indexOf(f)+1;}else{o.entryOrder=Math.max(0,...flights.map((x,i)=>Number(x.entryOrder)||Number(x.serialNumber)||i+1))+1;}if(f.entryDate!==undefined)o.entryDate=f.entryDate;o.arrivalDate=normalDate(o.arrivalDate||o.date);o.instructor=String(o.pilotInCommand||legacyPIC||'');for(let k of ['duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument'])o[k]=parseTime(o[k]);o.emergencySortie=o.emergencySortie==='yes';for(let k of ['takeoffs','landings'])o[k]=Number(o[k])||0;o.registration=String(o.registration).trim().toUpperCase();o.serialNumber=f.serialNumber||String(Math.max(0,...flights.map(x=>Number(x.serialNumber)||0))+1);await saveDB(o);$('#modalRoot').innerHTML='';await refresh();toast('Flight saved locally.')};
 }
 async function deleteFlight(id){if(!confirm('Delete this flight entry? This cannot be undone unless you have a backup.'))return;await delDB(id);await refresh();toast('Flight deleted.')}
 $('#addFlight').onclick=$('#addFlightDash').onclick=()=>openFlight();$('#printDash').onclick=()=>window.print();
