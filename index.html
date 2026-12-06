@@ -2,736 +2,1039 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10243a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Load & Trim — Offline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fc">
+<meta name="description" content="Free offline flight logbook for pilots.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>Flight Logbook</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1420;--panel:#132235;--panel2:#182b41;--line:#2b4057;--text:#eef5fc;--muted:#9eb0c4;--accent:#65d6bd;--accent2:#a8f0df;--warn:#ffc66d;--danger:#ff8d8d}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1420,#101f31 65%,#0c1826);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-header{padding:22px 18px 16px;max-width:980px;margin:auto} .eyebrow{color:var(--accent);font-size:11px;letter-spacing:.18em;font-weight:800;text-transform:uppercase}
-h1{font-size:clamp(25px,5vw,36px);line-height:1.08;margin:7px 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0;max-width:650px}
-main{max-width:980px;margin:auto;padding:0 14px 34px;display:grid;gap:14px}
-.card{background:linear-gradient(150deg,rgba(24,43,65,.97),rgba(17,32,49,.98));border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 10px 30px #0002}
-.section-title{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field-error{display:none;color:#ff7777;font-size:12px;font-weight:750;line-height:1.3}.field-error.show{display:block}.input-invalid{border-color:#ff7777!important;outline-color:#ff7777!important}.field.full{grid-column:1/-1}label{font-size:12px;color:#b8c8d8;font-weight:650}
-input,select{width:100%;min-width:0;background:#0d1a29;border:1px solid #354b63;border-radius:11px;padding:13px 12px;color:var(--text);font:inherit;outline:none}
-input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd22}input[type=number]{font-variant-numeric:tabular-nums}
-.hint{font-size:11px;color:var(--muted)}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.metric{background:#0d1a29;border:1px solid #293e55;border-radius:14px;padding:13px;min-width:0}
-.metric.primary{background:linear-gradient(135deg,#153e42,#123039);border-color:#2b766d}
-.metric .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#a8bacb;font-weight:750}
-.metric .v{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-.035em;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.metric .u{font-size:11px;color:var(--muted);margin-top:1px}
-.breakdown{width:100%;border-collapse:collapse;font-size:13px}.breakdown th,.breakdown td{padding:10px 4px;border-bottom:1px solid #2b4057;text-align:right;font-variant-numeric:tabular-nums}.breakdown th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.breakdown th:first-child,.breakdown td:first-child{text-align:left}.breakdown tr:last-child td{border-bottom:0}.tot{font-weight:800;color:var(--accent2)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btn{border:1px solid #3a526b;background:#20364c;color:var(--text);padding:10px 13px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#09231f}.btn:active{transform:translateY(1px)}
-/* Approved three-button flight-input layout */
-.flight-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:52px}
-.flight-action{min-width:0;height:50px;min-height:50px;padding:3px 4px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10px;line-height:1;text-align:center;white-space:nowrap}
-.flight-action svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.flight-action.primary{color:#09231f}
-@media(max-width:380px){.flight-actions{gap:7px;margin-top:48px}.flight-action{height:46px;min-height:46px;padding:2px;border-radius:9px;font-size:9px;gap:1px}.flight-action svg{width:14px;height:14px}}
-.graph-wrap{width:100%;overflow:hidden}.cg-graph{display:block;width:100%;height:auto;min-height:260px}.graph-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:8px}.legend-item{display:flex;align-items:center;gap:6px}.legend-swatch{width:18px;height:3px;background:#65d6bd;border-radius:2px}.legend-swatch.utility{height:10px;background:#65d6bd55;border:1px solid #65d6bd}.legend-swatch.marker{width:7px;height:7px;border-radius:50%;background:#65d6bd;border:1px solid #fff}.legend-swatch.marker-yellow{background:#ffd84d}.legend-swatch.marker-orange{background:#ff9f43}.legend-swatch.marker-red{background:#ff7777}.graph-status{font-size:13px;font-weight:750;margin-top:10px;min-height:20px}.note{border-left:3px solid var(--warn);padding:10px 12px;background:#2d281f;border-radius:0 10px 10px 0;color:#e8d8b8;font-size:12px}
-.status{font-size:12px;color:var(--accent);min-height:18px;margin-top:9px}.footer{font-size:11px;color:#8fa2b7;text-align:center;padding:4px 14px 20px;max-width:850px;margin:auto}
-.app-version-footer {
-  text-align: center;
-  color: rgba(158,176,196,0.55);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 0 14px 18px;
-  margin: 0 auto;
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17283f;--muted:#64748b;--line:#dce5ef;--blue:#2459a9;--blue2:#eaf2ff;--green:#16794b;--red:#b42318;--shadow:0 5px 22px #243c5a0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;font-weight:650}button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button.danger{color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.wrap{max-width:1200px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{height:44px;width:44px;display:grid;place-items:center;background:var(--blue);color:white;border-radius:13px;font-size:22px}.brand h1{font-size:22px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}.tab{background:transparent}.tab.active{background:var(--blue2);border-color:#c5d9fa;color:var(--blue)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:16px}.stat .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.stat .value{font-size:25px;font-weight:800;margin-top:6px;letter-spacing:-.03em}.stat .hint{font-size:12px;color:var(--muted);margin-top:4px}.panel{padding:18px;margin-top:14px}.panel h2{margin:0 0 14px;font-size:17px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;font-weight:750;color:#52657d}.field input,.field select,.field textarea{width:100%;border:1px solid #cdd8e5;border-radius:9px;padding:10px;background:white;color:var(--ink);min-width:0}.field textarea{min-height:74px;resize:vertical}.span2{grid-column:span 2}.span4{grid-column:span 4}.checks{display:flex;flex-wrap:wrap;gap:14px;padding:10px 0}.checks label{display:flex;align-items:center;gap:6px;font-size:13px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:900px;background:#fff}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e9eef5;white-space:nowrap;font-size:13px}th{background:#f7f9fc;color:#53657c;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}tr:last-child td{border-bottom:0}.right{text-align:right}.pill{display:inline-block;border-radius:999px;padding:3px 8px;background:#eef3f8;color:#43566d;font-size:11px;font-weight:700}.notice{background:#fff8e7;border:1px solid #f3d78e;color:#79551a;border-radius:11px;padding:12px;font-size:13px}.success{color:var(--green)}.error{color:var(--red)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input{border:1px solid var(--line);border-radius:9px;padding:10px;max-width:250px}.empty{text-align:center;padding:30px;color:var(--muted)}.footer{padding:22px 4px;color:var(--muted);font-size:12px;text-align:center}.barlist{display:grid;gap:10px}.barrow{display:grid;grid-template-columns:90px 1fr 72px;gap:10px;align-items:center;font-size:13px}.barbg{height:10px;background:#eaf0f7;border-radius:20px;overflow:hidden}.barfill{height:100%;background:#4e82d2;border-radius:20px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14253c;color:white;padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px #0002;z-index:9;max-width:90vw}.modalback{position:fixed;inset:0;background:#12243b66;display:flex;align-items:center;justify-content:center;padding:16px;z-index:8}.modal{width:min(900px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px;padding:18px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h2{margin:0}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.span4{grid-column:span 2}.wrap{padding:12px}.stat .value{font-size:22px}}
+@media(max-width:430px){.brand h1{font-size:19px}.actions button{padding:9px}.barrow{grid-template-columns:72px 1fr 55px}.stat{padding:13px}.stat .value{font-size:20px}}
+@media print{body{background:#fff}.top,.tabs,.actions,.toolbar,.noprint,button{display:none!important}.wrap{max-width:none;padding:0}.panel,.stat{box-shadow:none;break-inside:avoid}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:9px;padding:5px;white-space:normal}.grid{grid-template-columns:repeat(4,1fr)}}
+
+/* App-like aviation dashboard redesign */
+:root{--bg:#eaf1ff;--card:#ffffff;--ink:#101f46;--muted:#687994;--line:#dce6f5;--blue:#1769d2;--blue2:#e2edff;--green:#168653;--shadow:0 8px 24px rgba(30,64,120,.09)}
+body{background:radial-gradient(ellipse at 10% 0%,#d8e7ff 0,transparent 40%),linear-gradient(180deg,#edf3ff 0%,#f5f8ff 60%,#e9f0ff 100%);font-size:14px;min-height:100vh}
+.wrap{max-width:1180px;padding:20px 22px 34px}
+.top{padding:14px 16px;background:rgba(255,255,255,.88);border:1px solid #dce6f5;border-radius:24px;box-shadow:0 8px 30px rgba(40,74,130,.08);margin-bottom:14px}
+.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#3186f3,#1455b4);box-shadow:0 8px 20px #1769d226;font-size:25px}
+.brand h1{font-size:22px;letter-spacing:-.04em;font-weight:850}.brand p{font-size:13px}
+.actions{gap:8px}.actions button{border-radius:14px;padding:10px 13px}
+.tabs{gap:7px;padding:5px;background:rgba(255,255,255,.48);border-radius:18px;margin-bottom:18px}
+.tab{border:1px solid transparent;border-radius:13px;padding:11px 15px;color:#50617e;font-weight:750}
+.tab.active{background:#e3eeff;border-color:#c8dcff;color:#175bb4;box-shadow:0 3px 10px #175bb40c}
+.panel{padding:20px;border-radius:24px;border-color:#dce6f5;box-shadow:0 8px 28px rgba(33,62,115,.07);background:rgba(255,255,255,.91);margin-top:16px}
+.panel h2{font-size:18px;font-weight:850;letter-spacing:-.025em;color:#101f46;margin-bottom:12px}
+.stat{border-radius:22px;border-color:#d9e4f3;box-shadow:0 5px 18px rgba(30,64,120,.045);padding:16px 17px;position:relative;overflow:hidden}
+.stat .label{font-size:11px;letter-spacing:.065em;color:#71809a}.stat .value{font-size:27px;color:#10234d;font-weight:850}.stat:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,#1c70db,#80b7ff)}
+/* Dashboard sections */
+#dashboard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:16px;align-items:start}
+#dashboard>.career-panel{grid-column:1/-1;margin-top:0;padding:24px;background:linear-gradient(125deg,rgba(255,255,255,.98),rgba(237,245,255,.95));}
+.career-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.eyebrow{font-size:11px;font-weight:850;letter-spacing:.14em;color:#3775bf;text-transform:uppercase}
+.career-title{font-size:29px;font-weight:900;letter-spacing:-.055em;margin:4px 0 3px;color:#10234d}
+.career-subtitle{color:#6e7e98;font-size:14px}
+.hero-icon{width:64px;height:64px;border:1px solid #d3e3fa;border-radius:22px;background:linear-gradient(145deg,#f8fbff,#e8f1ff);display:grid;place-items:center;font-size:30px;color:#2469bd;flex-shrink:0}
+#careerStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#dashboard .section-card{margin:0;min-width:0}
+.section-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-title-row h2{margin:0;font-size:19px}
+.section-icon{height:42px;width:42px;display:grid;place-items:center;border-radius:15px;background:#e8f1ff;color:#2367ba;font-size:21px;flex-shrink:0}
+.recent-flight-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#f7faff;border:1px solid #e6edf8;border-radius:17px;overflow:hidden}
+.recent-flight{padding:15px}.recent-flight+.recent-flight{border-left:1px solid #dfe8f5}
+.recent-flight .rf-label{font-size:12px;color:#5d6e89}.recent-flight .rf-date{font-size:19px;font-weight:850;color:#142653;margin-top:3px}.rf-badge{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:99px;background:#e2f5e9;color:#197747;font-size:11px;font-weight:750}
+#hoursSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#hoursSummary .stat{padding:12px 13px;border-radius:17px;min-height:80px;background:linear-gradient(145deg,#fff,#f7faff)}
+#hoursSummary .stat .label{font-size:10px;letter-spacing:.02em;text-transform:none;color:#546580}
+#hoursSummary .stat .value{font-size:22px;margin-top:2px}
+#hoursSummary .stat:before{display:none}
+#hoursSummary .stat:nth-child(4n+1) .label:before{content:'◷ ';color:#2885df}
+#hoursSummary .stat:nth-child(4n+2) .label:before{content:'☾ ';color:#9760df}
+#hoursSummary .stat:nth-child(4n+3) .label:before{content:'↔ ';color:#e59a39}
+#hoursSummary .stat:nth-child(4n) .label:before{content:'◉ ';color:#2095a4}
+#recencyCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#recencyCards .stat{padding:13px 10px;background:linear-gradient(145deg,#fff,#f0f6ff);text-align:center}
+#recencyCards .stat .label{text-transform:none;letter-spacing:0;font-size:11px;line-height:1.35}
+#recencyCards .stat .value{font-size:23px}
+#monthlyBars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;min-height:170px;padding:12px 4px 0}
+.month-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0;height:150px}
+.month-col .month-value{font-size:10px;font-weight:800;color:#285d9e;white-space:nowrap}
+.month-col .month-track{height:100px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,#f2f7ff,#eaf2ff);border-radius:10px 10px 5px 5px;overflow:hidden}
+.month-col .month-bar{width:min(28px,60%);min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#3da9ff,#176bd4);box-shadow:0 3px 8px #176bd425}
+.month-col .month-label{font-size:11px;color:#657692;font-weight:700}
+.activity-foot{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e7edf7;color:#647590;font-size:12px}.activity-foot strong{display:block;color:#1d5ca8;font-size:17px}
+#fdtlPanel{grid-column:1/-1;background:linear-gradient(135deg,#fff,#f2f7ff)}
+#fdtlPanel .section-head h2{font-size:20px}
+#fdtlPanel .notice{background:#f1f6ff;border-color:#dce8fa;color:#49617e}
+#fdtlTable .tablewrap{border:0;overflow:visible}#fdtlTable table{min-width:0;background:transparent}#fdtlTable th{background:#eef4ff}#fdtlTable td,#fdtlTable th{padding:11px 10px}
+#dashboard .status-panel{grid-column:1/-1}
+#statusStats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#statusStats .stat{padding:13px 14px;border-radius:17px}.footer{padding-bottom:28px}
+/* bottom app navigation on phones */
+@media(max-width:800px){
+ .wrap{padding:10px 12px 100px}.top{padding:13px;border-radius:23px;align-items:flex-start}.brand h1{font-size:20px}.brand p{font-size:12px}.logo{height:48px;width:48px}.actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5px}.actions button{padding:10px 7px;font-size:12px;white-space:normal;min-height:48px}
+ .tabs{position:fixed;z-index:20;bottom:0;left:0;right:0;margin:0;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);box-shadow:0 -5px 24px rgba(31,56,100,.12);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-top:1px solid #dbe5f4}
+ .tab{font-size:10px;line-height:1.15;padding:10px 3px;border-radius:13px;min-width:0;overflow-wrap:anywhere}.panel{padding:16px;border-radius:22px}.stat{padding:14px;border-radius:19px}
+ #dashboard{grid-template-columns:1fr;gap:13px}#dashboard>.career-panel,#fdtlPanel,#dashboard .status-panel{grid-column:1}
+ #careerStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.career-title{font-size:25px}.career-panel .career-subtitle{font-size:13px}.hero-icon{width:54px;height:54px;border-radius:18px}
+ #hoursSummary{gap:8px}#hoursSummary .stat .value{font-size:21px}#recencyCards{gap:7px}#recencyCards .stat{padding:12px 7px}#recencyCards .stat .value{font-size:20px}
+ #statusStats{grid-template-columns:repeat(2,minmax(0,1fr))}#monthlyBars{min-height:155px;gap:5px}.month-col{height:140px}.month-col .month-track{height:90px}.month-col .month-value{font-size:9px}.month-col .month-label{font-size:10px}
+ #fdtlPanel .section-head{align-items:flex-start}#fdtlPanel .field{width:100%}#fdtlTable .tablewrap{overflow:auto}#fdtlTable table{min-width:560px}
 }
-@media(min-width:720px){main{grid-template-columns:1fr 1fr;align-items:start}.input-card{grid-column:1}.detail-card{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:380px){.card{padding:14px}.metrics{gap:7px}.metric{padding:10px}}
-
-.update-banner{display:none;position:sticky;top:0;z-index:1000;background:#fff0c7;color:#35270b;border-bottom:2px solid #e0ad3b;padding:12px 14px;box-shadow:0 5px 18px #0003}
-.update-inner{max-width:980px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.update-copy{font-size:13px;font-weight:750;flex:1;min-width:190px}
-.update-button{background:#7c5410;color:white;border:0;border-radius:9px;padding:10px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-
-/* One-time What's New dialog shown after a version update */
-.whatsnew-overlay{position:fixed;inset:0;z-index:3000;background:rgba(2,8,15,.78);display:none;align-items:center;justify-content:center;padding:18px}
-.whatsnew-overlay.open{display:flex}
-.whatsnew-sheet{width:min(100%,440px);background:linear-gradient(150deg,#192b42,#111f31);border:1px solid #45617c;border-radius:20px;padding:22px;box-shadow:0 20px 70px #000a;max-height:85vh;overflow:auto}
-.whatsnew-version{display:inline-block;color:#75e0c8;background:#123b3a;border:1px solid #286d65;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;margin-bottom:12px}
-.whatsnew-title{font-size:23px;font-weight:850;margin:0 0 14px}
-.whatsnew-list{margin:0 0 16px;padding-left:20px;color:#d9e5f1;line-height:1.55}.whatsnew-item-title{display:block;color:#f3f8ff;font-weight:850}.whatsnew-item-description{display:block;color:#c5d4e3;font-size:13px;margin-top:3px}.whatsnew-divider{height:1px;background:#40566d;margin:17px 0}.whatsnew-previous-version{font-size:13px;font-weight:850;color:#9fb6cb;margin:0 0 10px}.feedback-footer{max-width:850px;margin:0 auto 18px;padding:15px 18px 17px;text-align:center;border:1px solid #29435c;border-radius:14px;background:linear-gradient(145deg,rgba(24,43,65,.8),rgba(12,29,47,.9));color:#aebfd0;font-size:12px;line-height:1.55}.feedback-footer a{display:inline-block;margin-top:7px;color:#75e0c8;font-size:13px;font-weight:850;text-decoration:none}.feedback-footer a:focus,.feedback-footer a:hover{text-decoration:underline}
-.whatsnew-close{width:100%;padding:12px;border:0;border-radius:11px;background:var(--accent);color:#09231f;font:800 15px system-ui;cursor:pointer}
-
-/* Calculator bottom sheet */
-.calc-overlay{position:fixed;inset:0;z-index:2000;background:rgba(2,8,15,.68);display:none;align-items:flex-end;justify-content:center;padding:14px}
-.calc-overlay.open{display:flex}
-.calc-sheet{width:min(100%,460px);background:#132235;border:1px solid #3a526b;border-radius:22px 22px 18px 18px;padding:18px;box-shadow:0 18px 60px #0008;max-height:min(88vh,720px);overflow:auto;animation:calcSlide .18s ease-out}
-@keyframes calcSlide{from{transform:translateY(22px);opacity:.7}to{transform:translateY(0);opacity:1}}
-.calc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.calc-title{font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#b8c8d8}
-.calc-close{width:38px;height:38px;border-radius:11px;border:1px solid #3a526b;background:#20364c;color:var(--text);font-size:22px;cursor:pointer}
-.calc-display{background:#0b1725;border:1px solid #2b4057;border-radius:14px;padding:14px 15px;margin-bottom:13px;text-align:right;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.calc-expression{color:var(--muted);font-size:14px;min-height:21px;overflow-wrap:anywhere}.calc-value{font-size:clamp(30px,9vw,40px);font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.calc-key{min-height:56px;border:1px solid #354b63;border-radius:13px;background:#20364c;color:var(--text);font:700 19px system-ui;cursor:pointer;touch-action:manipulation}.calc-key:active{transform:scale(.97);background:#2a4662}.calc-key.function{background:#1a2d42;color:#b9cbdc}.calc-key.operator{color:var(--accent2);background:#183746;border-color:#315b62}.calc-key.equals{background:var(--accent);border-color:var(--accent);color:#09231f}.calc-key.backspace{font-size:21px}.calc-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:11px}
-@media(max-width:380px){.calc-sheet{padding:14px}.calc-keys{gap:7px}.calc-key{min-height:51px}}
+@media(max-width:380px){#careerStats{grid-template-columns:repeat(2,minmax(0,1fr))}.career-title{font-size:23px}.recent-flight .rf-date{font-size:16px}#recencyCards .stat .label{font-size:10px}#recencyCards .stat .value{font-size:18px}}
+@media(min-width:801px){#dashboard>.recent-panel{grid-column:1/-1}#dashboard>.activity-panel{grid-column:1}#dashboard>.summary-panel{grid-column:2}#dashboard>.recency-panel{grid-column:1/-1}}
 
 
-/* Local weather and wind card */
-.weather-card{grid-column:1/-1;padding:18px 20px;background:linear-gradient(145deg,rgba(24,43,65,.98),rgba(12,29,47,.99));border:1px solid #355b80;border-radius:20px;box-shadow:0 10px 30px #0002}
-.weather-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
-.weather-location{display:flex;align-items:center;gap:10px;font-size:clamp(17px,3.6vw,23px);font-weight:800;letter-spacing:-.02em}
-.weather-location svg{width:25px;height:25px;flex:none;stroke:#eef5fc;fill:none;stroke-width:2}
-.weather-live{font-size:13px;font-weight:800;color:#42e879;background:#06391f;border:1px solid #087c3b;border-radius:999px;padding:6px 12px;white-space:nowrap}
-.weather-stale{display:flex;align-items:center;gap:9px;color:#d2ddeb;font-size:12px;font-style:italic;white-space:nowrap}
-.weather-refresh{width:34px;height:34px;display:grid;place-items:center;border:1px solid #355b80;background:#1b3854;color:#eaf4ff;border-radius:50%;cursor:pointer}
-.weather-refresh svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.weather-refresh:disabled{opacity:.55;cursor:wait}
-.weather-data{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center}
-.weather-block{min-width:0;min-height:76px;display:flex;align-items:center;gap:13px;padding:4px 16px;border-left:1px solid #42617e}
-.weather-block:first-child{border-left:0;padding-left:0}
-.weather-icon{width:66px;height:66px;flex:none;color:#ffb52e;filter:drop-shadow(0 4px 5px #0006)}
-.weather-icon svg{width:100%;height:100%;overflow:visible}
-.weather-icon .icon-stroke{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.1}
-.weather-icon .sun-core{fill:url(#sunFill);stroke:#ffcf57;stroke-width:1.7}
-.weather-icon .sun-rays{stroke:#ffbd35;stroke-width:2.4;filter:drop-shadow(0 1px 2px #ffb52e88)}
-.weather-icon .moon-shape{fill:url(#moonFill);stroke:#d72a9d;stroke-width:1.8;filter:drop-shadow(0 2px 3px #d72a9d77)}
-.weather-icon .cloud-back{fill:url(#cloudBack);stroke:#a8c9ef;stroke-width:1.4;filter:drop-shadow(0 2px 3px #0008)}
-.weather-icon .cloud-front{fill:url(#cloudFront);stroke:#d6eaff;stroke-width:1.5;filter:drop-shadow(0 2px 3px #0008)}
-.weather-icon .rain-drop{fill:url(#rainFill);stroke:#42c9ff;stroke-width:.7;filter:drop-shadow(0 1px 2px #21baff88)}
-.weather-icon .lightning{fill:url(#boltFill);stroke:#ffcf42;stroke-width:1.2;filter:drop-shadow(0 1px 3px #ffb52e99)}
-.weather-icon .snowflake{stroke:#d9f2ff;stroke-width:1.8;filter:drop-shadow(0 1px 2px #8edcff)}
-.weather-icon .fog-line{stroke:#b8d7f4;stroke-width:2.5;filter:drop-shadow(0 1px 3px #a9d9ff88)}
-.weather-sun-times{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:15px;padding:9px 12px;border:1px solid #555c89;border-radius:999px;background:linear-gradient(100deg,rgba(46,54,91,.58),rgba(31,43,73,.78));color:#dceaff;font-size:13px;font-variant-numeric:tabular-nums}
-.sun-time{display:flex;align-items:center;gap:7px;white-space:nowrap}.sun-time strong{color:#fff;font-size:14px}.sun-time svg{width:25px;height:22px;flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}.sunrise-icon{stroke:#ffbd35}.sunset-icon{stroke:#ff8750}.sun-time-divider{height:24px;width:1px;background:#69799c}
-.weather-condition{font-size:clamp(18px,3.4vw,24px);font-weight:800;line-height:1.2;white-space:nowrap}
-.weather-temp{font-size:clamp(23px,4vw,31px);font-weight:800;line-height:1.2;margin-top:5px;color:#a9d9ff;font-variant-numeric:tabular-nums}
-.weather-qnh-icon{width:38px;height:38px;flex:none;color:#d8e8f8}
-.weather-qnh-icon svg,.weather-wind-icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.weather-label{font-size:14px;color:#c4d5e7;margin-bottom:2px}
-.weather-reading{font-size:clamp(20px,3.5vw,27px);font-weight:800;line-height:1.2;color:#a9d9ff;white-space:nowrap;font-variant-numeric:tabular-nums}
-.weather-wind-icon{width:38px;height:38px;flex:none;color:#d8e8f8}
-.weather-footnote{font-size:10px;color:#91a8bf;margin-top:10px}
-.weather-loading{font-size:12px;color:var(--muted);margin-top:8px}
-@media(max-width:520px){.weather-card{padding:15px 13px}.weather-data{grid-template-columns:1.12fr .95fr .95fr}.weather-block{gap:7px;padding:3px 8px;min-height:66px}.weather-icon{width:43px;height:43px}.weather-qnh-icon,.weather-wind-icon{width:23px;height:23px}.weather-condition{font-size:clamp(13px,3.4vw,17px)}.weather-temp{font-size:clamp(18px,4vw,23px)}.weather-label{font-size:11px}.weather-reading{font-size:clamp(13px,3.3vw,17px)}.weather-location{font-size:16px}.weather-live{font-size:11px;padding:5px 9px}.weather-stale{font-size:10px;gap:5px}.weather-refresh{width:29px;height:29px}.weather-refresh svg{width:15px;height:15px}}
-@media(max-width:360px){.weather-block{padding-left:5px;padding-right:5px;gap:5px}.weather-icon{width:36px;height:36px}.weather-qnh-icon,.weather-wind-icon{width:19px;height:19px}.weather-reading{font-size:12px}.weather-condition{font-size:12px}.weather-temp{font-size:18px}}
+/* Logbook-style Flight Entries: grouped headings, ruled rows, and horizontal scrolling on narrow screens. */
+.logbook-wrap{margin-top:16px;border:1px solid #c7d4e3;border-radius:10px;background:#fff;overflow:auto;max-width:100%;}
+.logbook-table{width:max-content;min-width:1600px;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;background:#fff;}
+.logbook-table th,.logbook-table td{border-right:1px solid #d9e2ec;border-bottom:1px solid #d9e2ec;padding:9px 10px;vertical-align:middle;white-space:nowrap;}
+.logbook-table thead th{text-align:center;background:#edf3fa;color:#243c59;text-transform:none;letter-spacing:0;font-size:11px;font-weight:800;}
+.logbook-table thead .group-head th{background:#dce8f5;border-bottom:1px solid #aebfd2;font-size:11px;}
+.logbook-table tbody tr:nth-child(even){background:#f8fbff;}
+.logbook-table tbody tr:hover{background:#eef6ff;}
+.logbook-table .time-cell,.logbook-table .num-cell{text-align:center;font-variant-numeric:tabular-nums;}
+.logbook-table .subcell{font-size:10px;color:#64758b;margin-top:3px;}
+.logbook-table .exercise-cell{white-space:normal;min-width:220px;max-width:300px;}
+.logbook-table .action-cell{display:table-cell;white-space:nowrap;min-width:112px;width:112px;text-align:center;vertical-align:middle;}
+.logbook-table .action-cell button{display:inline-block;vertical-align:middle;margin:2px;padding:6px 8px;font-size:11px;white-space:nowrap;flex:none;}
+.logbook-wrap::-webkit-scrollbar{height:10px}.logbook-wrap::-webkit-scrollbar-thumb{background:#a8bbd0;border-radius:10px}
+@media print{.logbook-wrap{overflow:visible}.logbook-table{min-width:0;width:100%;font-size:7px}.logbook-table th,.logbook-table td{padding:3px;white-space:normal}.logbook-table .action-cell{display:none}}
 
 
-.weather-enable{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:9px 13px;border:1px solid #4b9eaa;border-radius:9px;background:#173b4a;color:#dffcf7;font:600 12px inherit;cursor:pointer}
-.weather-enable:disabled{opacity:.55;cursor:wait}
-[hidden]{display:none !important;}
+/* Mobile readability and dashboard cleanup. */
+@media(max-width:800px){
+ body{font-size:16px;line-height:1.5}
+ .wrap{padding:12px 12px calc(108px + env(safe-area-inset-bottom))}
+ .brand h1{font-size:22px}.brand p{font-size:13px}
+ .panel{padding:18px 16px;margin-top:15px}
+ .panel h2,.section-title-row h2{font-size:20px;line-height:1.3}
+ .eyebrow{font-size:12px}.career-title{font-size:28px}
+ .career-subtitle{font-size:15px}
+ .stat{padding:16px 14px}
+ .stat .label{font-size:13px;line-height:1.4;letter-spacing:.02em}
+ .stat .value{font-size:26px;line-height:1.25}
+ #hoursSummary .stat{min-height:88px;padding:14px 13px}
+ #hoursSummary .stat .label{font-size:13px;line-height:1.4}
+ #hoursSummary .stat .value{font-size:25px}
+ #recencyCards .stat .label{font-size:13px}#recencyCards .stat .value{font-size:24px}
+ .recent-flight{padding:16px 13px}.recent-flight .rf-label{font-size:13px}.recent-flight .rf-date{font-size:20px}.rf-badge{font-size:12px}
+ #monthlyBars{min-height:165px}.month-col .month-value{font-size:11px}.month-col .month-label{font-size:12px}
+ #statusStats .stat{padding:15px 13px}#statusStats .stat .label{font-size:12px}#statusStats .stat .value{font-size:23px}
+ #fdtlPanel .section-head h2{font-size:21px}#fdtlPanel .notice{font-size:13px;line-height:1.5}
+ #fdtlTable th,#fdtlTable td{font-size:13px;padding:12px 10px}
+ .tab{font-size:11px;min-height:54px;padding:11px 3px}
+ button,input,select,textarea{font-size:16px}
+ .footer{font-size:13px}
+}
+@media(max-width:380px){
+ .career-title{font-size:26px}#careerStats .stat .label{font-size:11px}#careerStats .stat .value{font-size:23px}
+ #hoursSummary{grid-template-columns:1fr}
+ #statusStats{grid-template-columns:1fr}
+ .tab{font-size:10px}
+}
 
 
-/* Fuel consumption card and iOS-style scroll time picker */
-.fuel-consumption-card{grid-column:1/-1;background:linear-gradient(150deg,rgba(24,43,65,.97),rgba(17,32,49,.98));border:1px solid #355b80}
-.fc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fc-output{background:#0d1a29;border:1px solid #293e55;border-radius:12px;padding:12px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
-.fc-output .k{font-size:11px;color:#a8bacb;text-transform:uppercase;letter-spacing:.06em;font-weight:750}
-.fc-output .v{font-size:25px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:3px;color:#a9d9ff;line-height:1.15}
-.fc-output.remaining .v{color:var(--accent2)}
-.fc-output.remaining.negative{border-color:#a94444;background:#321d25}.fc-output.remaining.negative .v{color:#ff7777}
-.time-open{width:100%;text-align:left;background:#0d1a29;border:1px solid #354b63;border-radius:11px;padding:12px;color:#a9d9ff;font:800 24px system-ui;letter-spacing:.04em;font-variant-numeric:tabular-nums;cursor:pointer}
-.time-open:focus{outline:2px solid var(--accent)}
-.fc-error{display:none;color:#ff7777;font-size:12px;font-weight:800;margin-top:9px}.fc-error.show{display:block}
-.time-overlay{position:fixed;inset:0;z-index:2200;background:rgba(2,8,15,.72);display:none;align-items:flex-end;justify-content:center;padding:12px}
-.time-overlay.open{display:flex}
-.time-sheet{width:min(100%,480px);background:#15182d;border:1px solid #343b5d;border-radius:22px 22px 18px 18px;padding:18px 18px 16px;box-shadow:0 18px 60px #0009;animation:calcSlide .18s ease-out}
-.time-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.time-title{font-size:16px;font-weight:800;color:#eaf1ff}
-.time-columns{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:6px}
-.time-wheel{height:228px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;padding:76px 0}
-.time-wheel::-webkit-scrollbar{display:none}
-.time-wheel:before{content:"";position:absolute;left:0;right:0;top:76px;height:76px;border-top:1px solid #53658a;border-bottom:1px solid #53658a;background:transparent;pointer-events:none;z-index:1}
-.time-option{height:76px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;color:#53617f;font-size:43px;font-weight:650;font-variant-numeric:tabular-nums;position:relative}
-.time-col-label{font-size:12px;color:#cbd7eb;text-align:center;margin-bottom:5px;font-weight:700}
-.time-separator{font-size:43px;color:#a9d9ff;text-align:center;margin-top:22px}
-.time-wheel .time-option.active{color:#a9d9ff;font-weight:800}
-.time-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:13px}.time-actions .btn{min-width:86px}
-@media(max-width:380px){.fc-grid{gap:8px}.fc-output{padding:10px}.fc-output .v{font-size:22px}.time-sheet{padding:15px}.time-option{font-size:39px}}
+/* Final phone-fit pass: normal viewport scale, no page-level horizontal scrolling. */
+html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+.wrap{width:100%;max-width:1200px;margin-inline:auto;min-width:0;}
+#dashboard,.panel,.stat,.top,.career-panel,#careerStats,#hoursSummary,#statusStats,#recencyCards{min-width:0;max-width:100%;}
+@media(max-width:800px){
+ body{font-size:14px;line-height:1.45;}
+ .wrap{padding:10px 10px calc(78px + env(safe-area-inset-bottom));}
+ .top{padding:12px;border-radius:18px;gap:10px;}
+ .brand{min-width:0;gap:9px}.brand h1{font-size:19px;line-height:1.2}.brand p{font-size:12px;line-height:1.35}
+ .logo{width:42px;height:42px;border-radius:13px;font-size:21px;flex:0 0 42px}
+ .actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .actions button{font-size:11px;line-height:1.25;padding:9px 5px;min-width:0;min-height:42px;overflow-wrap:anywhere}
+ .tabs{gap:3px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));}
+ .tab{font-size:10px;padding:9px 2px;line-height:1.15;min-width:0;white-space:normal;}
+ .panel{padding:14px 12px;margin-top:12px;border-radius:18px;}
+ .panel h2,.section-title-row h2{font-size:17px;line-height:1.25;margin-bottom:10px}
+ #dashboard{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;}
+ #dashboard>.career-panel{padding:16px 13px;}
+ .career-head{margin-bottom:12px;gap:8px}.eyebrow{font-size:10px;letter-spacing:.1em}.career-title{font-size:23px;line-height:1.2}.career-subtitle{font-size:12px}.hero-icon{width:44px;height:44px;font-size:23px;border-radius:14px}
+ #careerStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{padding:12px 11px;border-radius:15px;overflow-wrap:anywhere}
+ .stat .label{font-size:10px;line-height:1.3;letter-spacing:.015em;overflow-wrap:anywhere}
+ .stat .value{font-size:22px;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+ .stat .hint{font-size:10px}
+ .recent-flight-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .recent-flight{padding:12px 9px;min-width:0}.recent-flight .rf-label{font-size:11px}.recent-flight .rf-date{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.rf-badge{font-size:10px}
+ #hoursSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #hoursSummary .stat{padding:10px 9px;min-height:70px;border-radius:13px}
+ #hoursSummary .stat .label{font-size:10px;line-height:1.3}
+ #hoursSummary .stat .value{font-size:19px;line-height:1.2}
+ #recencyCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #recencyCards .stat{padding:10px 5px;border-radius:13px;min-width:0}
+ #recencyCards .stat .label{font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+ #recencyCards .stat .value{font-size:17px;line-height:1.2}
+ #statusStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #statusStats .stat{padding:10px 9px;border-radius:13px}
+ #statusStats .stat .label{font-size:10px;line-height:1.3}
+ #statusStats .stat .value{font-size:19px}
+ #monthlyBars{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding-inline:0;min-height:130px}
+ .month-col{height:120px;gap:5px}.month-col .month-track{height:75px}.month-col .month-value{font-size:9px}.month-col .month-label{font-size:9px}
+ #fdtlPanel .section-head{gap:8px}#fdtlPanel .section-head h2{font-size:17px}
+ #fdtlPanel .notice{font-size:11px;padding:9px}
+ /* Fit FDTL to the phone width; wrap text instead of widening the page. */
+ #fdtlTable .tablewrap{overflow:visible;max-width:100%}#fdtlTable table{width:100%;min-width:0;table-layout:fixed}
+ #fdtlTable th,#fdtlTable td{white-space:normal;overflow-wrap:anywhere;padding:8px 5px;font-size:10px}
+ /* Flight entries stay within the viewport. Let cells wrap on mobile rather than causing page-wide sideways scrolling. */
+ .logbook-wrap{width:100%;max-width:100%;overflow:hidden}
+ .logbook-table{width:100%;min-width:0;table-layout:fixed;font-size:9px}
+ .logbook-table th,.logbook-table td{padding:6px 4px;white-space:normal;overflow-wrap:anywhere;font-size:9px;word-break:normal}
+ .logbook-table thead .group-head th{font-size:9px}
+ .logbook-table .exercise-cell{min-width:0;max-width:none}
+ .logbook-table .action-cell{display:flex;flex-wrap:wrap;gap:3px}.logbook-table .action-cell button{font-size:9px;padding:4px}
+ .toolbar{gap:6px}.toolbar input{max-width:100%;width:100%;font-size:14px}
+ .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field label{font-size:11px}.field input,.field select,.field textarea{padding:9px;font-size:14px;min-width:0}.span4{grid-column:span 2}
+ .modalback{padding:8px}.modal{padding:13px;max-height:94dvh;width:100%;min-width:0}
+}
+@media(max-width:360px){
+ .wrap{padding-inline:7px}.panel{padding:12px 9px}.career-title{font-size:21px}
+ #careerStats{gap:6px}.stat .value{font-size:20px}
+ #hoursSummary .stat .value{font-size:17px}#recencyCards .stat .value{font-size:15px}
+ .tab{font-size:9px}
+}
+
+
+/* Requested dashboard cleanup: remove duplicate recency panel and duplicate day-count cards. */
+#hoursSummary>.stat:nth-child(7),#hoursSummary>.stat:nth-child(8){display:none!important}
+#dashboard>.recency-panel{display:none!important}
+@media(max-width:800px){
+ .panel h2,.section-title-row h2{font-size:21px}
+ .stat .label{font-size:13px}
+ .stat .value{font-size:26px}
+ #hoursSummary .stat .label{font-size:13px}
+ #hoursSummary .stat .value{font-size:24px}
+ .recent-flight .rf-label{font-size:14px}
+ .recent-flight .rf-date{font-size:21px}
+ .rf-badge{font-size:13px}
+}
+
+/* Final mobile navigation and form-fit adjustments */
+@media(max-width:800px){
+ .actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .actions #openSettingsTop{background:#fff;color:var(--blue);border-color:#cbdcf3;}
+ .tabs{grid-template-columns:repeat(4,minmax(0,1fr));}
+ .tab{font-size:12px;line-height:1.2;min-height:48px;padding:9px 4px;overflow-wrap:normal;word-break:normal;}
+ body{font-size:15px;line-height:1.45}
+ .panel h2,.section-title-row h2{font-size:19px}
+ .career-title{font-size:25px}
+ .stat .label,#hoursSummary .stat .label{font-size:12px}
+ .stat .value{font-size:23px}#hoursSummary .stat .value{font-size:22px}
+ .recent-flight .rf-label{font-size:13px}.recent-flight .rf-date{font-size:19px}.rf-badge{font-size:12px}
+ .modalback{align-items:flex-start;overflow-y:auto;padding:10px 10px calc(100px + env(safe-area-inset-bottom));}
+ .modal{width:100%;max-height:none;min-height:0;overflow:visible;padding:14px 14px 28px;margin:0 0 20px;}
+ .modalhead{position:sticky;top:0;background:var(--bg);z-index:2;padding:4px 0 10px}
+ #flightForm>.toolbar{padding-bottom:calc(28px + env(safe-area-inset-bottom));}
+ #flightForm>.toolbar button{min-height:46px;}
+}
+
+
+/* Navigation labels: larger and easier to read on phones */
+@media(max-width:800px){
+ .tabs{gap:5px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right));}
+ .tab{font-size:14px!important;line-height:1.18;font-weight:700;padding:10px 3px;min-height:52px;letter-spacing:-.15px;}
+}
+@media(max-width:360px){.tab{font-size:12px!important;padding-left:1px;padding-right:1px;}}
+
+/* Mobile logbook readability: keep the page vertical, but allow the wide data tables to scroll internally. */
+@media (max-width: 760px) {
+  #recent .tablewrap, #flightTable .tablewrap, .logbook-wrap, #fdtlTable .tablewrap {
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  #recent table, #flightTable table, .logbook-table {
+    width:max-content !important;
+    min-width:1050px !important;
+    table-layout:auto !important;
+  }
+  #recent th, #recent td, #flightTable th, #flightTable td, .logbook-table th, .logbook-table td {
+    white-space:normal !important;
+    overflow-wrap:normal !important;
+    word-break:normal !important;
+    min-width:58px;
+    font-size:12px !important;
+    line-height:1.35;
+    padding:9px 8px !important;
+  }
+  #recent th, #flightTable th, .logbook-table th { min-width:66px; }
+  #fdtlTable .tablewrap { overflow-x:auto !important; }
+  #fdtlTable table { width:max-content !important; min-width:680px !important; table-layout:auto !important; }
+  #fdtlTable th, #fdtlTable td { white-space:normal !important; overflow-wrap:normal !important; word-break:normal !important; min-width:110px; font-size:12px !important; padding:10px 12px !important; }
+  .logbook-table td.action-cell { display:table-cell !important; min-width:112px !important; width:112px !important; white-space:nowrap !important; }
+  .logbook-table td.action-cell button { display:inline-block !important; margin:2px !important; white-space:nowrap !important; }
+}
+
+/* Reports: compact year selector and classic monthly totals table */
+.report-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.report-stat-grid .stat{min-width:0}
+#yearlyReportYear,#monthlyReportYear{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);font-weight:650;max-width:150px}
+#monthTable{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+#monthTable table{width:100%;border-collapse:collapse;min-width:360px}
+#monthTable th,#monthTable td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line)}
+/* Keep Month left-aligned; centre every numeric/category column under its heading. */
+#monthTable th:nth-child(n+2),#monthTable td:nth-child(n+2){text-align:center}
+#monthTable th{background:#f4f7fc;color:var(--muted);font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.03em}
+#monthTable tr:last-child td{border-bottom:0}
+@media(max-width:600px){
+  .report-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .report-stat-grid .stat{min-width:0}
+  #monthTable th,#monthTable td{padding:13px 14px;font-size:14px}
+  #monthTable .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #monthTable table{min-width:900px;width:900px}
+}
+
+
+.flight-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,520px)}
+.flight-actions button{width:100%;min-height:52px}
+#flightCategoryFilter{min-width:145px}
+.flight-total-row td{background:#1769d2!important;color:#fff!important;border-color:#0f59b8!important;font-weight:800!important;white-space:nowrap}
+.flight-total-row td strong{font-size:14px}
+.flight-total-row .total-count{display:block;font-size:11px;font-weight:600;opacity:.9;margin-top:3px}
+.calc-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(13,30,58,.42);display:flex;align-items:center;justify-content:center;padding:14px}
+.calc-backdrop.hidden{display:none}
+.calc-modal{width:min(100%,560px);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border:1px solid #cbdcf5;border-radius:24px;box-shadow:0 22px 70px rgba(20,55,105,.28);padding:18px;color:#14294d}
+.calc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.calc-head h2{margin:0;font-size:22px}
+.calc-head button{border:0;background:#edf4ff;color:#315a91;border-radius:12px;width:42px;height:42px;font-size:22px}
+.calc-display{border:1px solid #c7dcff;border-radius:18px;background:#f4f8ff;min-height:112px;padding:18px;margin-bottom:14px;text-align:right;display:flex;flex-direction:column;justify-content:center;gap:5px;overflow-wrap:anywhere}
+.calc-main{font-size:32px;font-weight:750;color:#132d57;min-height:40px}
+.calc-secondary{font-size:21px;font-weight:650;color:#1769d2;min-height:28px}
+.calc-error{font-size:13px;color:#b42318;min-height:17px}
+.calc-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.calc-keypad button{min-width:0;min-height:56px;border:1px solid #cbdcf5;border-radius:15px;background:#f7faff;color:#1769d2;font-size:19px;font-weight:700;padding:8px 4px;box-shadow:0 2px 5px rgba(31,75,130,.06)}
+.calc-keypad button:active{background:#e3efff}
+.calc-keypad button[data-key]{font-size:23px;color:#172f58}
+.calc-keypad button[data-unit].selected,.calc-keypad .calc-equals{background:#1769d2;color:#fff;border-color:#1769d2}
+.calc-keypad button[data-calc="convert"]{font-size:15px}
+.calc-conversion{margin-top:12px;padding:12px 14px;border:1px solid #cbdcf5;border-radius:14px;background:#f4f8ff}
+.calc-conversion.hidden{display:none}
+.calc-conversion .conversion-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #dce7f7}
+.calc-conversion .conversion-row:last-child{border-bottom:0}
+@media(max-width:600px){
+ .flight-actions{width:100%;gap:8px}
+ .flight-actions button{font-size:15px;padding:12px 8px}
+ #flightCategoryFilter{min-width:135px}
+ .calc-backdrop{padding:8px;align-items:flex-end}
+ .calc-modal{width:100%;max-height:88dvh;border-radius:22px 22px 16px 16px;padding:14px}
+ .calc-head h2{font-size:20px}
+ .calc-display{min-height:94px;padding:14px}
+ .calc-main{font-size:29px}
+ .calc-keypad{gap:7px}
+ .calc-keypad button{min-height:52px;font-size:17px;border-radius:13px}
+ .calc-keypad button[data-key]{font-size:21px}
+ .calc-keypad button[data-calc="convert"]{font-size:13px}
+}
+
+
+/* Refined raised filter controls */
+#yearFilter,#dateSort,#flightCategoryFilter{
+ appearance:none;-webkit-appearance:none;
+ min-height:48px;padding:10px 42px 10px 16px;
+ border:1px solid #c5d7ef;border-radius:14px;
+ color:#17345f;font-weight:700;font-size:15px;
+ background-color:#f8fbff;
+ background-image:linear-gradient(180deg,#ffffff 0%,#edf4ff 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233c659b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat,no-repeat;background-position:center, right 14px center;
+ box-shadow:0 3px 0 #d8e5f5,0 5px 12px rgba(30,75,130,.08),inset 0 1px 0 #fff;
+}
+#yearFilter:focus,#dateSort:focus,#flightCategoryFilter:focus{outline:2px solid #8bb9f2;outline-offset:2px}
+#yearFilter:active,#dateSort:active,#flightCategoryFilter:active{box-shadow:0 1px 0 #d8e5f5,inset 0 2px 4px rgba(30,75,130,.08);transform:translateY(1px)}
+@media(max-width:600px){
+ #yearFilter,#dateSort,#flightCategoryFilter{min-height:46px;font-size:14px;padding-left:12px;padding-right:34px;border-radius:13px;background-position:center,right 10px center}
+}
+
+
+/* Clean, icon-led raised filter controls inspired by the supplied reference */
+.flight-toolbar{display:grid;gap:12px}
+.flight-search{width:100%;max-width:none!important;min-height:50px;padding:12px 16px!important;border:1px solid #cbdcf1!important;border-radius:14px!important;background:linear-gradient(180deg,#fff,#f7faff)!important;box-shadow:0 2px 0 #e0eaf7,0 4px 10px rgba(31,76,135,.06)!important;font-size:15px}
+.flight-filter-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.filter-control{position:relative;display:flex;align-items:center;min-width:0;min-height:48px;padding:0 34px 0 12px;border:1px solid #c4d7ef;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#edf4ff 100%);box-shadow:0 3px 0 #d9e6f6,0 5px 12px rgba(30,75,130,.08),inset 0 1px 0 #fff;color:#1d5fae}
+.filter-control:active{transform:translateY(1px);box-shadow:0 1px 0 #d9e6f6,inset 0 2px 4px rgba(30,75,130,.08)}
+.filter-icon{flex:0 0 auto;font-size:18px;line-height:1;font-weight:800;margin-right:7px;color:#2871c5}
+.filter-control select{appearance:none;-webkit-appearance:none;min-width:0;width:100%;height:46px;padding:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#18365f;font-size:13px;font-weight:750;white-space:nowrap;text-overflow:ellipsis}
+.filter-chevron{position:absolute;right:11px;top:50%;transform:translateY(-58%);font-size:19px;font-weight:800;color:#52769f;pointer-events:none}
+.flight-toolbar-actions{display:flex;gap:10px;flex-wrap:wrap}
+.raised-action{min-height:46px;padding:10px 16px!important;border:1px solid #c4d7ef!important;border-radius:14px!important;background:linear-gradient(180deg,#fff 0%,#edf4ff 100%)!important;box-shadow:0 3px 0 #d9e6f6,0 5px 12px rgba(30,75,130,.08),inset 0 1px 0 #fff!important;color:#1d5fae!important;font-weight:750!important}
+.raised-action span{display:inline-block;margin-right:7px;color:#2871c5;font-size:18px;font-weight:900}
+.raised-action:active{transform:translateY(1px);box-shadow:0 1px 0 #d9e6f6!important}
+@media(max-width:600px){
+ .flight-filter-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .filter-control:last-child{grid-column:1/-1}
+ .filter-control{min-height:46px;padding-left:10px}
+ .filter-control select{font-size:13px}
+ .flight-toolbar-actions{display:grid;grid-template-columns:1fr 1fr}
+ .raised-action{width:100%;padding:10px 8px!important;font-size:14px}
+}
+
+
+/* Full-surface dropdown hit area: tapping icon, label, or chevron opens the native menu */
+.filter-control{cursor:pointer;overflow:hidden}
+.filter-control .filter-icon,.filter-control .filter-chevron{pointer-events:none;z-index:1}
+.filter-control select{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0 34px 0 42px!important;cursor:pointer;color:#18365f;background:transparent!important}
+@media(max-width:600px){.filter-control select{padding-left:38px!important;padding-right:30px!important}}
+/* Emphasized final calculator answer */
+@keyframes calcResultPop{
+  0%{transform:translateY(34px);opacity:0}
+  70%{transform:translateY(-3px);opacity:1}
+  100%{transform:translateY(0);opacity:1}
+}
+.calc-result-pop{transform-origin:center;animation:calcResultPop 1s cubic-bezier(.22,.61,.36,1) both}
+
+
+/* Raised 3D treatment for the primary flight actions */
+.flight-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,620px)}
+.flight-actions .flight-action-3d{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ width:100%;min-height:58px;padding:13px 16px!important;
+ border-radius:15px!important;font-size:16px;font-weight:800;
+ letter-spacing:.1px;transition:transform .12s ease,box-shadow .12s ease;
+ box-shadow:0 4px 0 #d4e2f4,0 7px 14px rgba(28,76,139,.12),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.flight-actions .flight-action-3d.primary{
+ color:#fff!important;border:1px solid #1764c5!important;
+ background:linear-gradient(180deg,#2580e8 0%,#1262c8 100%)!important;
+ box-shadow:0 4px 0 #0e4fa8,0 7px 14px rgba(28,76,139,.18),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.flight-actions .calculator-action-3d{
+ color:#1d5fae!important;border:1px solid #c4d7ef!important;
+ background:linear-gradient(180deg,#fff 0%,#edf4ff 100%)!important;
+}
+.flight-actions .action-icon{width:23px;height:23px;flex:0 0 23px}
+.flight-actions .calculator-icon{width:22px;height:22px}
+.flight-actions .flight-action-3d:active{
+ transform:translateY(2px);
+ box-shadow:0 1px 0 #d4e2f4,0 2px 5px rgba(28,76,139,.1),inset 0 2px 4px rgba(30,75,130,.08)!important;
+}
+@media(max-width:600px){
+ .flight-actions{width:100%;gap:10px}
+ .flight-actions .flight-action-3d{min-height:54px;padding:11px 8px!important;font-size:15px;gap:8px}
+ .flight-actions .action-icon{width:21px;height:21px;flex-basis:21px}
+}
+
+
+/* Crisp SVG icons for filter controls and calculator history */
+.filter-icon{display:flex;align-items:center;justify-content:center}
+.filter-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.calc-keypad button[data-calc="history"]{display:flex;align-items:center;justify-content:center}
+.calc-keypad button[data-calc="history"] svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.calc-keypad button[data-calc="history"].history-active{background:#e3efff;border-color:#8eb7ec}
+
+
+/* Documents filter matches the raised, icon-led flight-entry dropdown */
+.documents-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:10px;align-items:center}
+.documents-toolbar #searchDocuments{min-width:0;width:100%;min-height:48px;padding:12px 16px;border:1px solid #cbdcf1;border-radius:14px;background:linear-gradient(180deg,#fff,#f7faff);box-shadow:0 2px 0 #e0eaf7,0 4px 10px rgba(31,76,135,.06)}
+.document-filter-control{width:100%;min-width:0}
+.document-filter-control select{font-size:14px}
+@media(max-width:600px){.documents-toolbar{grid-template-columns:1fr;gap:10px}.document-filter-control{width:100%}}
+
+/* Subtle raised 3D depth across dashboard metric and information cards */
+#dashboard .stat,
+#dashboard .recent-flight,
+#dashboard .section-card,
+#dashboard #statusStats .stat,
+#dashboard #recencyCards .stat,
+#dashboard #hoursSummary .stat{
+ border:1px solid #d5e2f2;
+ background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+ box-shadow:0 3px 0 #e1eaf6,0 7px 16px rgba(33,72,126,.075),inset 0 1px 0 rgba(255,255,255,.95);
+ transition:transform .16s ease,box-shadow .16s ease;
+}
+#dashboard .career-panel,
+#dashboard .recent-panel,
+#dashboard .summary-panel,
+#dashboard .activity-panel,
+#dashboard .recency-panel,
+#dashboard .status-panel,
+#dashboard #fdtlPanel,
+#dashboard>section:not(.career-panel){
+ border:1px solid #d8e4f3;
+ background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(244,248,255,.98));
+ box-shadow:0 4px 0 #e1eaf6,0 10px 24px rgba(34,73,129,.075),inset 0 1px 0 rgba(255,255,255,.95);
+}
+#dashboard .stat:active,#dashboard .recent-flight:active{transform:translateY(1px);box-shadow:0 1px 0 #e1eaf6,0 3px 8px rgba(33,72,126,.06),inset 0 1px 0 #fff}
+
+
+/* Documents Add button: same raised primary action styling as Flight Entries */
+.document-add-3d{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:9px;
+ min-height:54px;padding:11px 20px!important;border-radius:15px!important;
+ color:#fff!important;border:1px solid #1764c5!important;
+ background:linear-gradient(180deg,#2580e8 0%,#1262c8 100%)!important;
+ box-shadow:0 4px 0 #0e4fa8,0 7px 14px rgba(28,76,139,.18),inset 0 1px 0 rgba(255,255,255,.28)!important;
+ font-size:15px;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;
+}
+.document-add-3d .action-icon{width:21px;height:21px;flex:0 0 21px}
+.document-add-3d:active{transform:translateY(2px);box-shadow:0 1px 0 #0e4fa8,0 2px 5px rgba(28,76,139,.1)!important}
+
+/* Raised calendar year selectors shared by Yearly Totals and Monthly Totals */
+.report-year-control{display:inline-flex;vertical-align:middle;min-width:150px;max-width:220px}
+.report-year-control select{font-size:14px}
+.report-year-control .filter-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* 3D card treatment throughout Reports, including summary, yearly and monthly cards */
+#reports .panel,
+#reports .section-card,
+#reports .stat,
+#reports .report-card,
+#reports .summary-card,
+#reports .year-card,
+#reports .month-card,
+#reports .grid>div,
+#reports .grid .card{
+ border:1px solid #d5e2f2!important;
+ background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%)!important;
+ box-shadow:0 3px 0 #e1eaf6,0 8px 18px rgba(33,72,126,.075),inset 0 1px 0 rgba(255,255,255,.96)!important;
+ border-radius:16px;
+}
+#reports .panel{
+ box-shadow:0 4px 0 #e1eaf6,0 10px 24px rgba(34,73,129,.075),inset 0 1px 0 rgba(255,255,255,.96)!important;
+}
+@media(max-width:600px){
+ .document-add-3d{min-height:48px;padding:9px 15px!important}
+ .report-year-control{width:100%;max-width:none}
+}
+
+
+/* Fix: make the entire Yearly/Monthly report selector a single full-size hit area. */
+.report-year-control{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  width:220px;
+  min-width:150px;
+  max-width:220px;
+  height:50px!important;
+  min-height:50px!important;
+  overflow:hidden;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.report-year-control .filter-icon,
+.report-year-control .filter-chevron{
+  pointer-events:none!important;
+  z-index:1!important;
+}
+.report-year-control select{
+  position:absolute!important;
+  inset:0!important;
+  z-index:3!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  padding:0 38px 0 42px!important;
+  border:0!important;
+  border-radius:inherit!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:transparent!important;
+  cursor:pointer!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  .report-year-control{
+    width:100%!important;
+    max-width:none!important;
+    height:50px!important;
+    min-height:50px!important;
+  }
+  .report-year-control select{
+    padding-left:42px!important;
+    padding-right:38px!important;
+  }
+}
 
 </style>
 </head>
 <body>
-<div id="updateBanner" class="update-banner" role="alert">
-  <div class="update-inner">
-    <div class="update-copy">A newer version is available. Please update it for accurate calculation.</div>
-    <button class="update-button" id="updateNowBtn">Update now</button>
-  </div>
-</div>
-<header>
-  <div class="eyebrow">Offline flight tool</div>
-  <h1>Load <span style="color:var(--accent)">&</span> Trim</h1>
-  <p class="sub">Choose an aircraft, enter fuel and crew weights, and calculate take-off weight and centre of gravity.</p>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">✈</div><div><h1>Flight Logbook</h1><p>Private, local-first flight records · Works offline</p></div></div>
+ <div class="actions"><button id="installBtn" class="hidden">Install app</button><button id="importExcel" class="primary">Import Excel / CSV</button><button id="openSettingsTop" type="button">Settings &amp; help</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv,.json" class="hidden"></div>
 </header>
-<main>
+<nav class="tabs">
+ <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="flights">Flight entries</button><button class="tab" data-tab="reports">Reports</button><button class="tab" data-tab="documents">Documents</button>
+</nav>
+<main id="dashboard" class="view">
+ <section class="panel career-panel">
+  <div class="career-head"><div><div class="eyebrow">Flight Logbook · Dashboard</div><h2 class="career-title">Career overview</h2></div><div class="hero-icon" aria-hidden="true">✈</div></div>
+  <div id="careerStats">
+   <div class="stat"><div class="label">Total flight time</div><div class="value" id="s-total">00:00</div></div>
+   <div class="stat"><div class="label">Pilot in command</div><div class="value" id="s-pic">00:00</div></div>
 
-<section class="weather-card" aria-label="Local weather and wind observation">
-  <div class="weather-top">
-    <div class="weather-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span id="weatherCity">Local area</span></div>
-    <div id="weatherLiveState" class="weather-live">● Live</div>
-    <div id="weatherStaleState" class="weather-stale" hidden><span id="weatherUpdatedText">Last updated —</span><button id="weatherRefresh" class="weather-refresh" type="button" aria-label="Refresh weather"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7.5 7.5 0 0 1 19 6l1 1M4 17l1 1a7.5 7.5 0 0 0 13.5-3"/></svg></button></div>
   </div>
-  <div class="weather-data">
-    <div class="weather-block">
-      <div class="weather-icon" id="weatherSymbol" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9.2 9.2l4.2 4.2m21.2 21.2 4.2 4.2m0-29.6-4.2 4.2M13.4 34.6l-4.2 4.2"/></svg></div>
-      <div><div class="weather-condition" id="weatherCondition">Weather unavailable</div><div class="weather-temp" id="weatherTemp">—°C</div></div>
-    </div>
-    <div class="weather-block">
-      <div class="weather-qnh-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><path d="M20 7v3M33 20h-3M20 33v-3M7 20h3M20 20l8-8"/><circle cx="20" cy="20" r="1.7"/></svg></div>
-      <div><div class="weather-label">QNH*</div><div class="weather-reading" id="weatherQnh">— inHg</div></div>
-    </div>
-    <div class="weather-block">
-      <div class="weather-wind-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 5v30M8 7h25l-5 12H8z"/><path d="M13 9l5 8m2-8 5 8m2-8 2 5"/></svg></div>
-      <div><div class="weather-label">Wind</div><div class="weather-reading" id="weatherWind">—/— KTS</div></div>
-    </div>
+ </section>
+ <section class="panel section-card recent-panel">
+  <div class="section-title-row"><h2>Recent flying</h2><span class="section-icon" aria-hidden="true">▦</span></div>
+  <div class="recent-flight-grid"><div class="recent-flight"><div class="rf-label">Last Dual Flight</div><div class="rf-date" id="s-last-dual">—</div><div class="rf-badge" id="s-days-dual">—</div></div><div class="recent-flight"><div class="rf-label">Last PIC Flight</div><div class="rf-date" id="s-last-pic">—</div><div class="rf-badge" id="s-days-pic">—</div></div></div>
+  
+ </section>
+ <section class="panel section-card summary-panel">
+  <div class="section-title-row"><h2>Flying hours summary</h2><span class="section-icon" aria-hidden="true">▥</span></div>
+  <div id="hoursSummary">
+   <div class="stat"><div class="label">Dual received</div><div class="value" id="s-dual">00:00</div></div>
+   <div class="stat"><div class="label">Night flight</div><div class="value" id="s-night">00:00</div></div>
+   <div class="stat"><div class="label">Cross-country</div><div class="value" id="s-xc">00:00</div></div>
+   <div class="stat"><div class="label">Instrument</div><div class="value" id="s-inst">00:00</div></div>
+   <div class="stat"><div class="label">Aircraft used</div><div class="value" id="s-aircraft">0</div></div>
+   <div class="stat"><div class="label">Last flown</div><div class="value" id="s-last">—</div></div>
   </div>
-  <div class="weather-sun-times" aria-label="Sunrise and sunset times">
-    <div class="sun-time"><svg class="sunrise-icon" viewBox="0 0 28 24"><path d="M3 18h22M6 18a8 8 0 0 1 16 0M14 2v4M4 8l3 3m14-3-3 3"/></svg><span>Sunrise <strong id="weatherSunrise">—:—</strong></span></div>
-    <span class="sun-time-divider"></span>
-    <div class="sun-time"><svg class="sunset-icon" viewBox="0 0 28 24"><path d="M3 18h22M6 18a8 8 0 0 1 16 0M14 2v4M4 8l3 3m14-3-3 3"/></svg><span>Sunset <strong id="weatherSunset">—:—</strong></span></div>
+ </section>
+ <section class="panel section-card activity-panel">
+  <div class="section-title-row"><div><h2>Flying activity</h2><div class="muted small">Monthly flight time based on your saved entries.</div></div><span class="section-icon" aria-hidden="true">▥</span></div>
+  <div id="monthlyBars" aria-label="Monthly flight time chart"></div><div class="activity-foot"><div>Monthly average<strong id="monthlyAverage">0:00</strong></div><div style="text-align:right">Period total<strong id="periodTotal">0:00</strong></div></div>
+ </section>
+ <section class="panel section-card recency-panel">
+  <div class="section-title-row"><h2>Recency</h2><span class="section-icon" aria-hidden="true">◷</span></div>
+  <div id="recencyCards">
+   <div class="stat"><div class="label" id="currentMonthLabel">Current Month</div><div class="value" id="currentMonthValue">0:00</div></div>
+   <div class="stat"><div class="label" id="last3Label">Last 3 Months</div><div class="value" id="last3Value">0:00</div></div>
+   <div class="stat"><div class="label">12 Months</div><div class="value" id="last12Value">0:00</div></div>
   </div>
-  <div class="weather-footnote">*QNH is estimated from model sea-level pressure, not an official METAR/ATIS altimeter setting. Verify actual QNH and wind from approved aviation weather sources before flight.</div>
-  <div class="weather-loading" id="weatherMessage" aria-live="polite">Waiting for location permission…</div>
-  <button id="weatherEnable" class="weather-enable" type="button">Enable location &amp; get weather</button>
-</section>
-
-  <section class="card input-card">
-    <h2 class="section-title">Flight inputs</h2>
-    <div class="form-grid">
-      <div class="field"><label for="aircraft">Aircraft registration</label><select id="aircraft"></select></div>
-      <div class="field"><label for="fuel">Fuel loaded (litres)</label><input id="fuel" type="number" min="0" step="0.1" placeholder="Enter value" inputmode="decimal"><div id="fuelError" class="field-error" role="alert"></div></div>
-      <div class="field"><label for="pilot">Pilot weight (kg)</label><input id="pilot" type="number" min="0" step="0.1" placeholder="Enter value" inputmode="decimal"></div>
-      <div class="field"><label for="copilot">Co-pilot weight (kg)</label><input id="copilot" type="number" min="0" step="0.1" placeholder="Enter value" inputmode="decimal"></div>
-    </div>
-    <div class="flight-actions">
-      <button class="btn primary flight-action" id="saveBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3h1Z"/><path d="M7 3v7h10V3M7 21v-8h10v8"/></svg>
-        <span>Save</span>
-      </button>
-      <button class="btn flight-action" id="calculatorBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h1m3 0h1m3 0h1M8 18h1m3 0h1m3 0h1"/></svg>
-        <span>Calculator</span>
-      </button>
-      <button class="btn flight-action" id="resetBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15.4-6.4L21 7"/><path d="M21 3v4h-4M21 13a9 9 0 0 1-15.4 6.4L3 17"/><path d="M3 21v-4h4"/></svg>
-        <span>Reset</span>
-      </button>
-    </div>
-    <div class="status" id="status" aria-live="polite"></div>
-  </section>
-
-  <section class="card detail-card">
-    <h2 class="section-title">Weight & moment breakdown</h2>
-    <table class="breakdown">
-      <thead><tr><th>Item</th><th>Weight</th><th>Arm (in)</th><th>Moment</th></tr></thead>
-      <tbody id="breakdown"></tbody>
-    </table>
-    <div class="hint" id="calculationHint" style="margin-top:12px">Fuel density: 0.72 kg/L · Fuel arm: 48 in · Pilot stations: 37 in. Taxi-fuel values are taken from your workbook.</div>
-    <div class="note" style="margin-top:12px">Training / planning aid only. Always verify calculations, aircraft data, weight limits and CG envelope against the current approved aircraft documentation and your operator's procedures before flight.</div>
-    <div class="actions">
-      <button class="btn" id="exportBtn">Export saved records</button>
-      <button class="btn" id="importBtn">Import records</button>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-    </div>
-    <div class="status" id="recordsStatus" aria-live="polite"></div>
-  </section>
-  <section class="card envelope-card" id="envelopeSection" style="grid-column:1/-1">
-    <h2 class="section-title">Centre of gravity envelope · <span id="envelopeModel">—</span></h2>
-    <div class="hint" id="envelopeCaption">Envelope selected automatically from the aircraft registration.</div>
-    <div class="graph-wrap"><svg id="cgGraph" class="cg-graph" viewBox="0 0 720 500" role="img" aria-label="Aircraft centre of gravity envelope with calculated point">
-      <defs><clipPath id="plotClip"><rect x="76" y="28" width="590" height="405"/></clipPath></defs>
-      <rect x="76" y="28" width="590" height="405" fill="#0b1725" stroke="#71869b" stroke-width="1.5"/>
-      <g id="graphGrid"></g><g id="graphEnvelope" clip-path="url(#plotClip)"></g><g id="graphMarker"></g>
-      <text x="371" y="486" text-anchor="middle" fill="#c6d5e3" font-size="15">Centre of Gravity Location — inches aft of datum</text>
-      <text transform="translate(20 230) rotate(-90)" text-anchor="middle" fill="#c6d5e3" font-size="15">Loaded Airplane Weight — lb</text>
-    </svg></div>
-    <div class="graph-legend"><span class="legend-item"><i class="legend-swatch"></i>Normal category envelope</span><span class="legend-item"><i class="legend-swatch utility"></i>Utility category region</span><span class="legend-item"><i class="legend-swatch marker"></i>Well inside</span><span class="legend-item"><i class="legend-swatch marker marker-yellow"></i>Near boundary</span><span class="legend-item"><i class="legend-swatch marker marker-orange"></i>On boundary</span><span class="legend-item"><i class="legend-swatch marker marker-red"></i>Outside</div>
-    <div id="graphStatus" class="graph-status" aria-live="polite">Enter flight weights to plot the result.</div>
-    <div class="note" style="margin-top:10px">Envelope boundaries are traced from the uploaded POH Figure 6-8 charts and are for training display only. Verify exact limits and applicability against the current approved aircraft documentation before operational use.</div>
-  </section>
-  <section class="card fuel-consumption-card" id="fuelConsumptionCard">
-    <h2 class="section-title">Fuel Consumption</h2>
-    <div class="fc-grid">
-      <div class="field"><label for="fcFuelLoaded">Fuel Loaded (L)</label><input id="fcFuelLoaded" type="number" min="0" step="0.1" placeholder="Enter fuel" inputmode="decimal"></div>
-      <div class="field"><label for="fcTimeDisplay">Time Flown</label><button class="time-open" id="fcTimeDisplay" type="button" aria-haspopup="dialog">00:00</button></div>
-      <div class="fc-output"><div class="k">Fuel Consumed</div><div class="v" id="fcConsumed">0 L</div></div>
-      <div class="fc-output remaining" id="fcRemainingBox"><div class="k">Fuel Remaining</div><div class="v" id="fcRemaining">— L</div></div>
-    </div>
-    <div class="fc-error" id="fcError" role="alert">Fuel remaining cannot be below 0 L. Check the fuel loaded or time flown.</div>
-    <div class="hint" style="margin-top:10px">Fuel consumption is calculated at approximately 30 L per hour and rounded up to the next 5-litre increment.</div>
-  </section>
+ </section>
+ <section class="panel status-panel">
+  <div class="section-title-row"><h2>Flying status summary</h2><span class="section-icon" aria-hidden="true">◴</span></div><p class="muted small">Weekly periods use calendar days 1–7, 8–14, 15–21 and 22–month end. SE/ME is estimated from the aircraft type text; review aircraft classifications.</p><div class="grid" id="statusStats"></div>
+ </section>
+ <section class="panel" id="fdtlPanel">
+  <div class="section-head"><div><h2>FDTL - Flight Duty Time Limit</h2><div class="muted small">Flight time within each period ending on your selected reference date.</div></div><div class="field" style="min-width:170px"><label for="fdtlDate">Calculate as of date</label><input id="fdtlDate" type="date"></div></div>
+  <div class="notice" style="margin-top:12px">Reference limits are copied from your supplied image and are editable in the app code: 8:00 / 35:00 / 65:00 / 100:00 / 125:00 / 300:00 / 1000:00. These are user-provided reference values, not independently verified regulatory advice. Confirm current DGCA/company FDTL rules before operational use.</div>
+  <div id="fdtlTable"></div>
+  <div class="muted small" style="margin-top:10px">Each window includes the reference date and the preceding days (for example, 7 Days includes the selected date plus the previous 6 calendar days). Flight duration is summed from saved entries by flight date.</div>
+ </section>
+ <section class="panel"><div class="section-head"><h2>Recent flights</h2><button data-goto="flights">View all flights →</button></div><div id="recent"></div></section>
+ <section class="panel"><div class="section-head"><h2>Quick actions</h2><span class="section-icon" aria-hidden="true">＋</span></div><div class="toolbar"><button class="primary" id="addFlightDash">＋ Add flight</button><button id="quickExport">Export CSV</button><button id="printDash">Print dashboard</button></div></section>
 </main>
-
-<div class="calc-overlay" id="calculatorOverlay" aria-hidden="true">
-  <section class="calc-sheet" role="dialog" aria-modal="true" aria-labelledby="calculatorTitle">
-    <div class="calc-head">
-      <div class="calc-title" id="calculatorTitle">Calculator</div>
-      <button class="calc-close" id="calculatorClose" type="button" aria-label="Close calculator">×</button>
-    </div>
-    <div class="calc-display" aria-live="polite">
-      <div class="calc-expression" id="calcExpression"></div>
-      <div class="calc-value" id="calcValue">0</div>
-    </div>
-    <div class="calc-keys" id="calcKeys">
-      <button class="calc-key function" data-key="clear" type="button">C</button>
-      <button class="calc-key function backspace" data-key="backspace" type="button" aria-label="Backspace">⌫</button>
-      <button class="calc-key function" data-key="percent" type="button">%</button>
-      <button class="calc-key operator" data-key="/" type="button">÷</button>
-      <button class="calc-key" data-key="7" type="button">7</button><button class="calc-key" data-key="8" type="button">8</button><button class="calc-key" data-key="9" type="button">9</button><button class="calc-key operator" data-key="*" type="button">×</button>
-      <button class="calc-key" data-key="4" type="button">4</button><button class="calc-key" data-key="5" type="button">5</button><button class="calc-key" data-key="6" type="button">6</button><button class="calc-key operator" data-key="-" type="button">−</button>
-      <button class="calc-key" data-key="1" type="button">1</button><button class="calc-key" data-key="2" type="button">2</button><button class="calc-key" data-key="3" type="button">3</button><button class="calc-key operator" data-key="+" type="button">+</button>
-      <button class="calc-key function" data-key="sign" type="button">±</button><button class="calc-key" data-key="0" type="button">0</button><button class="calc-key" data-key="." type="button">.</button><button class="calc-key equals" data-key="equals" type="button">=</button>
-    </div>
-    <div class="calc-hint">Use C to clear all · ⌫ to delete the last character</div>
-  </section>
-</div>
-
-<div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
-  <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.10</div>
-    <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
-    <ul class="whatsnew-list" id="whatsNewList"></ul>
-    <div class="whatsnew-divider"></div>
-    <div class="whatsnew-previous-version" id="whatsNewPreviousVersion">Version 1.1.9</div>
-    <ul class="whatsnew-list" id="whatsNewPreviousList"></ul>
-    <button class="whatsnew-close" id="whatsNewClose" type="button">Close</button>
-  </section>
-</div>
-
-<div class="feedback-footer">
-  Have suggestions, feedback or encountered an issue? We’d love to hear from you.<br>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSd91IQ5RaVqidlUK_JyI3nb1BdxonXXi3t2sBGOKtOsW5OLMA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Share Your Feedback</a>
-</div>
-<div class="app-version-footer" id="appVersionFooter">
-  Version 1.1.10
-</div>
-
-<div class="time-overlay" id="timeOverlay" aria-hidden="true">
-  <div class="time-sheet" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
-    <div class="time-head"><div class="time-title" id="timePickerTitle">Select Time Flown</div><button class="calc-close" id="timeClose" type="button" aria-label="Close">×</button></div>
-    <div class="time-columns">
-      <div><div class="time-col-label">Hours</div><div class="time-wheel" id="hoursWheel" tabindex="0" aria-label="Hours"></div></div>
-      <div class="time-separator">:</div>
-      <div><div class="time-col-label">Minutes</div><div class="time-wheel" id="minutesWheel" tabindex="0" aria-label="Minutes"></div></div>
-    </div>
-    <div class="time-actions"><button class="btn" id="timeCancel" type="button">Cancel</button><button class="btn primary" id="timeOk" type="button">OK</button></div>
+<main id="flights" class="view hidden">
+ <section class="panel"><div class="section-head"><div><h2>Flight entries</h2><div class="muted small">Select an entry to edit it. Times are stored as minutes to avoid rounding errors.</div></div><div class="flight-actions">
+ <button class="primary flight-action-3d" id="addFlight" type="button">
+  <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <span>Add flight</span>
+ </button>
+ <button class="flight-action-3d calculator-action-3d" id="openCalculator" type="button">
+  <svg class="action-icon calculator-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="8" y="5.5" width="8" height="3.2" rx=".6" fill="none" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><circle cx="8.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15.5" cy="12" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="12" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="8.5" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="15.5" cy="19" r="1"/></g></svg>
+  <span>Calculator</span>
+ </button>
+</div></div>
+ <div class="flight-toolbar" style="margin-top:12px">
+  <input id="searchFlights" class="flight-search" placeholder="⌕  Search date, aircraft, route…">
+  <div class="flight-filter-row">
+   <label class="filter-control"><span class="filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16"/></svg></span><select id="yearFilter" aria-label="Filter by year"><option value="">All years</option></select><span class="filter-chevron">⌄</span></label>
+   <label class="filter-control"><span class="filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 20V4m-3.5 3.5L7 4l3.5 3.5M17 4v16m-3.5-3.5L17 20l3.5-3.5"/></svg></span><select id="dateSort" aria-label="Sort flight dates"><option value="newest">Newest to oldest</option><option value="oldest">Oldest to newest</option></select><span class="filter-chevron">⌄</span></label>
+   <label class="filter-control"><span class="filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></span><select id="flightCategoryFilter" aria-label="Filter flight time category"><option value="">All (No filter)</option><option value="pic">PIC</option><option value="dual">Dual</option><option value="xc">Cross Country</option><option value="night">Night</option><option value="actual">Actual</option><option value="simulated">Simulated</option></select><span class="filter-chevron">⌄</span></label>
   </div>
+  <div class="flight-toolbar-actions">
+   <button id="clearFilters" class="raised-action" type="button"><span aria-hidden="true">↻</span> Clear filters</button>
+   <button id="exportCsv" class="raised-action" type="button"><span aria-hidden="true">⇩</span> Export CSV</button>
+  </div>
+ </div>
+ <div id="flightTable"></div></section>
+</main>
+<main id="reports" class="view hidden">
+ <section class="panel"><h2>Logbook summary</h2><p class="muted small">Calculated from your saved entries. Category totals can overlap; do not add category totals together.</p><div class="grid" id="reportStats"></div></section>
+ <section class="panel"><div class="section-head"><h2>Yearly totals</h2><label class="filter-control report-year-control"><span class="filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16"/></svg></span><select id="yearlyReportYear" aria-label="Select year for yearly totals"></select><span class="filter-chevron">⌄</span></label></div><div id="yearlyTable" class="report-stat-grid"></div></section>
+ <section class="panel"><h2>Aircraft totals</h2><div id="aircraftTable"></div></section>
+ <section class="panel"><div class="section-head"><h2>Monthly totals</h2><label class="filter-control report-year-control"><span class="filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16"/></svg></span><select id="monthlyReportYear" aria-label="Select year for monthly totals"></select><span class="filter-chevron">⌄</span></label></div><div id="monthTable"></div></section>
+ <section class="panel"><button onclick="window.print()">Print / Save as PDF</button></section>
+</main>
+<main id="documents" class="view hidden">
+ <section class="panel">
+  <div class="section-head"><div><h2>Documents</h2><div class="muted small">Track licence, medical, ID and other document validity dates.</div></div><button class="primary flight-action-3d document-add-3d" id="addDocument" type="button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Add</span></button></div>
+  <div class="toolbar documents-toolbar" style="margin-top:12px">
+   <input id="searchDocuments" placeholder="Search document name or number…">
+   <label class="filter-control document-filter-control" aria-label="Filter documents">
+    <span class="filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z"/><path d="M14 3.75v4h4M9 12h6M9 15.5h6"/></svg></span>
+    <select id="documentFilter" aria-label="Filter documents"><option value="all">All documents</option><option value="expired">Expired</option><option value="soon">Expiring within 30 days</option><option value="valid">Valid</option><option value="na">No validity (NA)</option></select>
+    <span class="filter-chevron" aria-hidden="true">⌄</span>
+   </label>
+  </div>
+  <div class="grid" id="documentSummary" style="margin-top:12px"></div>
+  <div id="documentTable" style="margin-top:12px"></div>
+ </section>
+</main>
+<main id="settings" class="view hidden">
+ <section class="panel"><h2>Data & privacy</h2><p>Flight and document records are saved in this browser on this device. This app does not send records to a server. Use <b>Backup</b> regularly and keep the backup file somewhere safe.</p><div class="toolbar"><button id="exportBackup2">Download JSON backup</button><button id="restore2">Restore JSON backup</button><button class="danger" id="deleteAll">Delete all local flights</button></div></section>
+ <section class="panel"><h2>Excel import format</h2><p>Import an <b>.xlsx</b> workbook or <b>.csv</b> file. The app reads the first worksheet and tries to match common column names. The first row should contain headers. After importing, inspect the entries and totals.</p><p>Recognised headings include: Date, Aircraft / Registration, Type, From / Departure, To / Arrival, Total Time / Duration, Dual, PIC, Local PIC, Night PIC, Cross Country / XC, Cross Country Dual/PIC, Day Dual, Night Dual, Night, Instrument / IF, Emergency Sortie, Pilot in Command, Co-Pilot or Student, Take-offs, Landings, Instructional Exercise.</p><p class="notice">If your existing Excel file uses unusual headings or stores flight time in Excel time format, import a copy first and verify the results. Import adds records; it does not automatically delete existing records.</p></section>
+ <section class="panel"><h2>Time entry guide</h2><p>Enter duration as <b>1:25</b> for 1 hour 25 minutes, or as decimal hours such as <b>1.4</b> only if that is what your source file uses. For flight entries, use hours and minutes (HH:MM). Category times are not automatically assumed to equal total flight time.</p><p class="notice">This is a personal tracking aid, not an official DGCA logbook, endorsement, or substitute for your flying school's records. Check applicable DGCA requirements and your instructor's records before relying on any totals.</p></section>
+ <section class="panel"><h2>Install on Android / laptop</h2><ol><li>Upload the included app files to a static HTTPS host (for example, your own GitHub Pages site) or run from localhost. Opening index.html directly is fine for a quick test, but install/offline caching requires a secure origin.</li><li>Open the hosted app once while online. On Android Chrome, use the browser menu → <b>Install app</b> or <b>Add to Home screen</b>. On desktop Chrome/Edge, use the install icon in the address bar or browser menu.</li><li>After the app has loaded once, reopen it from the installed icon. The app shell works offline; records stay in that browser profile.</li><li>For use on multiple devices, restore a JSON backup separately on each device. Data does not sync automatically.</li></ol></section>
+</main>
+<div class="footer">Flight Logbook · Offline-first · Your data stays on this device</div>
 </div>
 
+<div id="calculatorRoot" class="calc-backdrop hidden" aria-hidden="true">
+ <section class="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+  <header class="calc-head"><h2 id="calcTitle">▦ Calculator</h2><button type="button" id="closeCalculator" aria-label="Close calculator">✕</button></header>
+  <div class="calc-display"><div id="calcMain" class="calc-main">0</div><div id="calcSecondary" class="calc-secondary"></div><div id="calcError" class="calc-error" aria-live="polite"></div></div>
+  <div class="calc-keypad">
+   <button type="button" data-calc="clear">C</button><button type="button" data-calc="percent">%</button><button type="button" data-calc="convert">⇄ Convert</button><button type="button" data-calc="history" aria-label="Calculation history" title="Calculation history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></button>
+   <button type="button" data-unit="hour">Hour</button><button type="button" data-unit="min">Min</button><button type="button" data-unit="sec">Sec</button><button type="button" data-calc="back" aria-label="Backspace" title="Backspace">⌫</button>
+   <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/">÷</button>
+   <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="*">×</button>
+   <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="-">−</button>
+   <button type="button" data-key="0">0</button><button type="button" data-key=".">.</button><button type="button" data-calc="equals" class="calc-equals">=</button><button type="button" data-key="+">+</button>
+  </div><div id="calcConversion" class="calc-conversion hidden"></div>
+ </section>
+</div>
+<div id="modalRoot"></div><div id="toast" class="toast hidden" role="status"></div>
 <script>
-const AIRCRAFT = {
-"TNT":{registration:"VT-TNT (S)",empty:760.81,arm:40.02,taxi:3.8},
-"FTV":{registration:"VT-FTV (S)",empty:765.0,arm:39.49,taxi:3.8},
-"LEO":{registration:"VT-LEO (S)",empty:764.0,arm:40.18,taxi:3.8},
-"ICE":{registration:"VT-ICE (R)",empty:765.0,arm:39.22,taxi:3.0},
-"RUM":{registration:"VT-RUM (R)",empty:758.16,arm:43.03,taxi:3.0},
-"HOT":{registration:"VT-HOT (R)",empty:717.0,arm:41.73,taxi:3.0},
-"AAG":{registration:"VT-AAG (S)",empty:760.9,arm:43.87,taxi:3.8},
-"AAL":{registration:"VT-AAL (S)",empty:766.5,arm:43.06,taxi:3.8},
-"SEX":{registration:"VT-SEX (S)",empty:758.29,arm:42.89,taxi:3.8},
-"TLB":{registration:"VT-TLB",empty:1419.20,arm:14.95,taxi:0,multi:true,pilotArm:-37.4,copilotArm:-37.4,fuelArm:30.32}
-};
-const $=id=>document.getElementById(id);
-const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
-const aircraft=$("aircraft");
-Object.keys(AIRCRAFT).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=AIRCRAFT[k].registration;aircraft.appendChild(o)});
-function num(id){const n=parseFloat($(id).value);return Number.isFinite(n)&&n>=0?n:0}
-// Manually traced from the uploaded POH Figure 6-8 charts; coordinates are (CG inches, weight lb).
-const CG_ENVELOPES={
- // User-confirmed CG envelope vertices. The final lower-right point closes
- // each envelope vertically to the 1,500 lb chart baseline.
- S:{yMin:1500,yMax:2600,cgMin:35,cgMax:47.30,outer:[[35,1500],[35,1950],[41,2550],[47.30,2550],[47.30,1500]],utility:[[35,1500],[35,1950],[37.50,2200],[40.50,2200],[40.50,1500]]},
- R:{yMin:1500,yMax:2500,cgMin:35,cgMax:47.40,outer:[[35,1500],[35,1950],[40,2450],[47.40,2450],[47.40,1500]],utility:[[35,1500],[35,1950],[36.50,2100],[40.50,2100],[40.50,1500]]}
-};
-function pointInPolygon(point,poly){const [x,y]=point;let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside}
-function distanceToPolygonPx(point,poly,X,Y){
- const [px,py]=[X(point[0]),Y(point[1])];let min=Infinity;
- for(let i=0;i<poly.length;i++){
-  const a=poly[i],b=poly[(i+1)%poly.length],ax=X(a[0]),ay=Y(a[1]),bx=X(b[0]),by=Y(b[1]);
-  const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
-  const t=len2?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len2)):0;
-  min=Math.min(min,Math.hypot(px-(ax+t*dx),py-(ay+t*dy)));
- }
- return min;
-}
-function renderEnvelope(model,weightLb,cgIn){
- const spec=CG_ENVELOPES[model],L=76,T=28,W=590,H=405,xMin=34,xMax=49;
- const X=x=>L+(x-xMin)/(xMax-xMin)*W,Y=y=>T+(spec.yMax-y)/(spec.yMax-spec.yMin)*H;
- const polygon=a=>a.map(([x,y])=>`${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
- $('envelopeModel').textContent=`C172${model}`;
- $('envelopeCaption').textContent=`${model==='S'?'Cessna 172S NAV III':'Cessna 172R'} · Weight in lb · CG in inches aft of datum`;
- const g=[];for(let x=34;x<=49;x++)g.push(`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${T+H}" stroke="#263b50"/><text x="${X(x)}" y="454" text-anchor="middle" fill="#aebfd0" font-size="11">${x}</text>`);
- for(let y=spec.yMin;y<=spec.yMax;y+=100)g.push(`<line x1="${L}" y1="${Y(y)}" x2="${L+W}" y2="${Y(y)}" stroke="#263b50"/><text x="66" y="${Y(y)+4}" text-anchor="end" fill="#aebfd0" font-size="11">${y}</text>`);
- $('graphGrid').innerHTML=g.join('');
- $('graphEnvelope').innerHTML=`<polygon points="${polygon(spec.outer)}" fill="#65d6bd" fill-opacity=".10" stroke="#65d6bd" stroke-width="3"/><polygon points="${polygon(spec.utility)}" fill="#65d6bd" fill-opacity=".24" stroke="#65d6bd" stroke-opacity=".75" stroke-width="1.5"/>`;
- const inBounds=weightLb>=spec.yMin&&weightLb<=spec.yMax&&cgIn>=spec.cgMin&&cgIn<=spec.cgMax;
- const inside=inBounds&&pointInPolygon([cgIn,weightLb],spec.outer);
- const utility=inside&&pointInPolygon([cgIn,weightLb],spec.utility);
- const visible=Number.isFinite(cgIn)&&Number.isFinite(weightLb)&&cgIn>=xMin&&cgIn<=xMax&&weightLb>=spec.yMin&&weightLb<=spec.yMax;
- const edgeDistance=visible?distanceToPolygonPx([cgIn,weightLb],spec.outer,X,Y):Infinity;
- const onBorder=inside&&edgeDistance<=1.5, nearBorder=inside&&!onBorder&&edgeDistance<=10;
- const markerColor=!inside?'#ff7777':onBorder?'#ff9f43':nearBorder?'#ffd84d':'#65d6bd';
- const markerState=!inside?'outside the envelope':onBorder?'on the envelope boundary':nearBorder?'close to the envelope boundary':'well inside the envelope';
- $('graphMarker').innerHTML=visible?`<circle cx="${X(cgIn)}" cy="${Y(weightLb)}" r="4" fill="${markerColor}" stroke="#fff" stroke-width="1"/><text x="${Math.min(X(cgIn)+8,620)}" y="${Math.max(Y(weightLb)-13,42)}" fill="#fff" font-size="12" font-weight="700">Current</text>`:'';
- $('graphStatus').style.color=markerColor;
- $('graphStatus').textContent=`Point is ${markerState}${inside?(utility?' and within the utility-category region':' (outside the utility-category region)'):''} (${fmt(weightLb,0)} lb · ${fmt(cgIn,2)} in).`;
-}
-function fuelLimit(a){return a.multi?400:200}
-function validateFuel(a){
- const value=Number($("fuel").value), limit=fuelLimit(a), invalid=$("fuel").value!==""&&(!Number.isFinite(value)||value>limit||value<0);
- const error=$("fuelError");
- if(invalid){error.textContent=`Maximum fuel load ${limit}`;error.classList.add("show");$("fuel").classList.add("input-invalid");}
- else{error.textContent="";error.classList.remove("show");$("fuel").classList.remove("input-invalid");}
- $("fuel").max=String(limit);
- return !invalid;
-}
-function calculate(){
- const a=AIRCRAFT[aircraft.value], validFuel=validateFuel(a), fuelL=num("fuel"), pilot=num("pilot"), copilot=num("copilot");
- const isMulti=!!a.multi;
- $("envelopeSection").hidden=isMulti;
- $("calculationHint").textContent=isMulti
-  ? "Fuel density: 0.72 kg/L · Empty-weight arm: 14.95 in · Pilot and co-pilot arms: −37.4 in · Fuel arm: 30.32 in · No taxi-fuel deduction."
-  : "Fuel density: 0.72 kg/L · Fuel arm: 48 in · Pilot stations: 37 in. Taxi-fuel values are taken from your workbook.";
- if(!validFuel){
-  $("breakdown").innerHTML="";
-  if(!isMulti){$("graphStatus").textContent="Correct the fuel load to plot the result.";$("graphMarker").innerHTML="";}
-  return null;
- }
- const fuelKg=fuelL*.72;
- let ramp,tow,rampMoment,moment,cg,rows;
- if(isMulti){
-  const emptyMoment=a.empty*a.arm, pilotMoment=pilot*a.pilotArm, copilotMoment=copilot*a.copilotArm, fuelMoment=fuelKg*a.fuelArm;
-  tow=a.empty+pilot+copilot+fuelKg;
-  moment=emptyMoment+pilotMoment+copilotMoment+fuelMoment;
-  cg=tow>0?moment/tow:NaN;
-  ramp=tow;
-  rows=[
-   ["Basic Empty Weight",a.empty,a.arm,emptyMoment],
-   ["Pilot",pilot,a.pilotArm,pilotMoment],
-   ["Co-pilot",copilot,a.copilotArm,copilotMoment],
-   ["Usable Fuel",fuelKg,a.fuelArm,fuelMoment],
-   ["Take-Off Weight Total (in Kgs)",tow,cg,moment]
-  ];
- }else{
-  const taxi=a.taxi;
-  ramp=a.empty+fuelKg+pilot+copilot;
-  rampMoment=a.empty*a.arm+fuelKg*48+pilot*37+copilot*37;
-  tow=ramp-taxi;moment=rampMoment-taxi*48;cg=tow>0?moment/tow:NaN;
-  const model=(a.registration.match(/\(([SR])\)/)||[])[1]||"S";
-  renderEnvelope(model,tow*2.2,cg);
-  rows=[
-   ["Basic empty weight",a.empty,a.arm,a.empty*a.arm],
-   ["Usable fuel",fuelKg,48,fuelKg*48],
-   ["Pilot",pilot,37,pilot*37],
-   ["Co-pilot",copilot,37,copilot*37],
-   ["Ramp total",ramp,"—",rampMoment],
-   ["Taxi fuel deduction",-taxi,48,-taxi*48],
-   ["Take-Off Weight Total (in Kgs)",tow,cg,moment]
-  ];
- }
- const totalIndex=rows.findIndex(r=>r[0]==="Take-Off Weight Total (in Kgs)");
- const ordinaryRows=rows.filter((r,i)=>i!==totalIndex);
- const totalRow=rows[totalIndex];
- const ordinaryHtml=ordinaryRows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${typeof r[2]==="number"?fmt(r[2]):r[2]}</td><td>${fmt(r[3])}</td></tr>`).join("");
- const totalsHtml=`<tr class="tot"><td>Take-Off Weight Total (in Kgs)</td><td>${fmt(totalRow[1])}</td><td>${fmt(cg,2)}</td><td>${fmt(moment)}</td></tr>`+
-  `<tr class="tot"><td>Take-Off Weight (in lbs)</td><td>${fmt(tow*2.2,1)}</td><td></td><td></td></tr>`+
-  `<tr class="tot"><td>CG</td><td></td><td></td><td>${fmt(cg,2)}</td></tr>`;
- $("breakdown").innerHTML=ordinaryHtml+totalsHtml;
- return {aircraft:aircraft.value,registration:a.registration,fuelLitres:fuelL,pilotKg:pilot,copilotKg:copilot,calculatedAt:new Date().toISOString(),rampWeightKg:isMulti?undefined:ramp,takeoffWeightKg:tow,takeoffWeightLb:tow*2.2,cgInches:cg};
-}
-["aircraft","fuel","pilot","copilot"].forEach(id=>$(id).addEventListener("input",calculate));
-$("aircraft").addEventListener("change",calculate);
-
-// Fuel consumption helper: 0.5 L/min, rounded upward to the next 5 L.
-let fcManualFuel=false, fcHours=0, fcMinutes=0;
-function fcFormatTime(){return `${String(fcHours).padStart(2,'0')}:${String(fcMinutes).padStart(2,'0')}`;}
-function fcCalculate(){
- const loadedRaw=$('fcFuelLoaded').value, loaded=loadedRaw===''?NaN:Number(loadedRaw), totalMinutes=fcHours*60+fcMinutes;
- const consumed=totalMinutes===0?0:Math.ceil(totalMinutes/10)*5;
- $('fcConsumed').textContent=`${consumed} L`;
- const remaining=Number.isFinite(loaded)?loaded-consumed:NaN;
- $('fcRemaining').textContent=Number.isFinite(remaining)?`${Number.isInteger(remaining)?remaining:remaining.toFixed(1)} L`:'— L';
- const negative=Number.isFinite(remaining)&&remaining<0;
- $('fcRemainingBox').classList.toggle('negative',negative);$('fcError').classList.toggle('show',negative);
-}
-function fcSyncFromFlight(force=false){
- if(force||!fcManualFuel){$('fcFuelLoaded').value=$('fuel').value;fcCalculate();}
-}
-$('fcFuelLoaded').addEventListener('input',()=>{fcManualFuel=true;fcCalculate();});
-$('fuel').addEventListener('input',()=>fcSyncFromFlight());
-$('aircraft').addEventListener('change',()=>{fcManualFuel=false;fcSyncFromFlight(true);$('fuelConsumptionCard').hidden=!!AIRCRAFT[aircraft.value].multi;});
-$('fuelConsumptionCard').hidden=!!AIRCRAFT[aircraft.value].multi;
-fcSyncFromFlight(true);
-
-// Cyclic scroll-wheel picker: swipe down from 00 to 59/23, swipe up to 01.
-const timeOverlay=$('timeOverlay'),hoursWheel=$('hoursWheel'),minutesWheel=$('minutesWheel');
-const WHEEL_ITEM=76, WHEEL_CYCLES=15;
-function buildTimeWheel(el,max){
- const count=max+1,items=count*WHEEL_CYCLES,base=count*Math.floor(WHEEL_CYCLES/2);
- el.dataset.count=String(count);el.dataset.base=String(base);
- el.innerHTML=Array.from({length:items},(_,i)=>{const value=((i-base)%count+count)%count;return `<div class="time-option" data-value="${value}">${String(value).padStart(2,'0')}</div>`;}).join('');
- el.scrollTop=base*WHEEL_ITEM;
-}
-buildTimeWheel(hoursWheel,23);buildTimeWheel(minutesWheel,59);
-function selectedWheelValue(el){const index=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/WHEEL_ITEM)));return Number(el.children[index]?.dataset.value||0);}
-function scrollTimeWheel(el,value){const count=Number(el.dataset.count),base=Number(el.dataset.base),offset=(value%count);el.scrollTop=(base+offset)*WHEEL_ITEM;updateTimeWheelActive(el);}
-let wheelRecenterPending=false;
-function updateTimeWheelActive(el){
- const index=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/WHEEL_ITEM)));
- el.querySelectorAll('.time-option.active').forEach(n=>n.classList.remove('active'));
- el.children[index]?.classList.add('active');
- const count=Number(el.dataset.count),base=Number(el.dataset.base);
- if(!wheelRecenterPending&&(index<base-count*2||index>base+count*2)){
-  wheelRecenterPending=true;requestAnimationFrame(()=>{const v=selectedWheelValue(el);scrollTimeWheel(el,v);wheelRecenterPending=false;});
- }
-}
-function openTimePicker(){timeOverlay.classList.add('open');timeOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';requestAnimationFrame(()=>{scrollTimeWheel(hoursWheel,fcHours);scrollTimeWheel(minutesWheel,fcMinutes);});}
-function closeTimePicker(){timeOverlay.classList.remove('open');timeOverlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-[hoursWheel,minutesWheel].forEach(el=>el.addEventListener('scroll',()=>updateTimeWheelActive(el),{passive:true}));
-$('fcTimeDisplay').addEventListener('click',openTimePicker);
-$('timeClose').addEventListener('click',closeTimePicker);$('timeCancel').addEventListener('click',closeTimePicker);
-$('timeOk').addEventListener('click',()=>{fcHours=selectedWheelValue(hoursWheel);fcMinutes=selectedWheelValue(minutesWheel);$('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();closeTimePicker();});
-timeOverlay.addEventListener('click',e=>{if(e.target===timeOverlay)closeTimePicker();});
-$('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();
-function getRecords(){try{return JSON.parse(localStorage.getItem("loadTrimRecords")||"[]")}catch{return []}}
-$("saveBtn").addEventListener("click",()=>{const r=calculate();if(!r){$("status").textContent="Correct the fuel load before saving.";return;}const records=getRecords();records.unshift(r);localStorage.setItem("loadTrimRecords",JSON.stringify(records));$("status").textContent="Calculation saved on this device.";});
-$("resetBtn").addEventListener("click",()=>{$("fuel").value="";$("pilot").value="";$("copilot").value="";fcManualFuel=false;fcHours=0;fcMinutes=0;$("fcTimeDisplay").textContent=fcFormatTime();fcSyncFromFlight(true);$("status").textContent="Inputs reset.";calculate()});
-$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(getRecords(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="load-trim-records.json";a.click();URL.revokeObjectURL(a.href);$("recordsStatus").textContent="Export file prepared."});
-$("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error("Invalid format");localStorage.setItem("loadTrimRecords",JSON.stringify([...data,...getRecords()]));$("recordsStatus").textContent=`Imported ${data.length} record(s).`; }catch(err){$("recordsStatus").textContent="Import failed: choose a valid exported JSON file."}e.target.value=""});
-// Calculator popup controls and arithmetic engine.
-const calcOverlay=$('calculatorOverlay');
-let calcInput='0', calcPrevious='';
-function calcRender(){ $('calcValue').textContent=calcInput; $('calcExpression').textContent=calcPrevious; }
-function calcOpen(){ calcOverlay.classList.add('open'); calcOverlay.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; calcRender(); }
-function calcClose(){ calcOverlay.classList.remove('open'); calcOverlay.setAttribute('aria-hidden','true'); document.body.style.overflow=''; $('calculatorBtn').focus(); }
-function calcAppend(v){
- if(v==='.' ){
-  const part=calcInput.split(/[+\-*/]/).pop(); if(part.includes('.')) return;
-  if(/[+\-*/]$/.test(calcInput)) calcInput+='0';
-  calcInput+='.'; return;
- }
- if(/[+\-*/]/.test(v)){
-  if(calcInput==='0' && v!=='-') return;
-  if(/[+\-*/]$/.test(calcInput)) calcInput=calcInput.slice(0,-1)+v; else calcInput+=v;
-  return;
- }
- if(calcInput==='0') calcInput=v; else calcInput+=v;
-}
-function calcEvaluate(expr){
- const tokens=expr.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/]/g);
- if(!tokens || tokens.join('')!==expr.replace(/\s/g,'')) throw Error('Invalid expression');
- let i=0;
- function factor(){ if(tokens[i]==='+'){i++;return factor()} if(tokens[i]==='-'){i++;return -factor()} const t=tokens[i++]; if(t===undefined||!/^\d*\.?\d+$/.test(t)) throw Error('Number expected'); return Number(t); }
- function term(){ let v=factor(); while(tokens[i]==='*'||tokens[i]==='/'){const op=tokens[i++],b=factor(); if(op==='/'&&b===0)throw Error('Cannot divide by zero'); v=op==='*'?v*b:v/b;} return v; }
- function expression(){ let v=term(); while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],b=term(); v=op==='+'?v+b:v-b;} return v; }
- const result=expression(); if(i!==tokens.length||!Number.isFinite(result))throw Error('Invalid calculation'); return result;
-}
-$('calculatorBtn').addEventListener('click',calcOpen);
-$('calculatorClose').addEventListener('click',calcClose);
-calcOverlay.addEventListener('click',e=>{if(e.target===calcOverlay)calcClose()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&calcOverlay.classList.contains('open'))calcClose()});
-$('calcKeys').addEventListener('click',e=>{
- const btn=e.target.closest('button[data-key]'); if(!btn)return; const key=btn.dataset.key;
- if(key==='clear'){calcInput='0';calcPrevious='';}
- else if(key==='backspace'){calcInput=calcInput.length>1?calcInput.slice(0,-1):'0';}
- else if(key==='percent'){
-  const m=calcInput.match(/(\d+\.?\d*|\.\d+)$/); if(m)calcInput=calcInput.slice(0,-m[0].length)+String(Number(m[0])/100);
- }
- else if(key==='sign'){
-  const m=calcInput.match(/(\d+\.?\d*|\.\d+)$/); if(m){const n=m[0];calcInput=calcInput.slice(0,-n.length)+(n.startsWith('-')?n.slice(1):'-'+n)} else if(calcInput==='0')calcInput='-0';
- }
- else if(key==='equals'){
-  try{const result=calcEvaluate(calcInput);calcPrevious=calcInput+' =';calcInput=String(Number(result.toPrecision(12)));}catch(err){calcPrevious=err.message;calcInput='0';}
- }
- else calcAppend(key);
- calcRender();
-});
-calculate();
-
-// Local weather display. Open-Meteo provides modelled current conditions; pressure is a sea-level estimate, not an official METAR QNH.
-const WEATHER_CACHE_KEY = "loadTrimWeatherCacheV1";
-let weatherBusy = false;
-function weatherIsNight(data){
- const now=Date.now(),rise=data.sunrise?new Date(data.sunrise).getTime():NaN,set=data.sunset?new Date(data.sunset).getTime():NaN;
- if(Number.isFinite(rise)&&Number.isFinite(set))return now<rise||now>=set;
- return data.isDay===0;
-}
-function weatherCondition(data){
- const code=data.code,cloud=Number(data.cloudCover)||0,precip=Math.max(Number(data.precipitation)||0,Number(data.rain)||0,Number(data.showers)||0),night=weatherIsNight(data);
- if([45,48].includes(code))return ['Fog','fog'];
- if([95,96,99].includes(code))return ['Thunderstorm','storm'];
- if([71,73,75,77,85,86].includes(code))return ['Snow','snow'];
- if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)||precip>0.05){
-  if(precip>=4||[65,67,82].includes(code))return ['Heavy rain','heavyRain'];
-  if(precip>=1||[53,55,63,81].includes(code))return ['Moderate rain','moderateRain'];
-  return ['Light rain','lightRain'];
- }
- if(cloud>=85||code===3)return ['Cloudy','cloud'];
- if(cloud>=45||code===2)return [night?'Partly cloudy':'Partly cloudy',night?'nightCloud':'suncloud'];
- if(cloud>=15||code===1)return ['Mostly clear',night?'moon':'sun'];
- return ['Clear sky',night?'moon':'sun'];
-}
-function weatherIcon(kind){
- const defs='<defs><linearGradient id="sunFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3a3"/><stop offset="1" stop-color="#ff9d20"/></linearGradient><linearGradient id="moonFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f45ab9"/><stop offset="1" stop-color="#a20d76"/></linearGradient><linearGradient id="cloudFront" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4f8ff"/><stop offset=".48" stop-color="#b8d1f2"/><stop offset="1" stop-color="#6688b8"/></linearGradient><linearGradient id="cloudBack" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dceaff"/><stop offset="1" stop-color="#6f8fb9"/></linearGradient><linearGradient id="rainFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9beaff"/><stop offset="1" stop-color="#19a9ef"/></linearGradient><linearGradient id="boltFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff27a"/><stop offset="1" stop-color="#ff9f00"/></linearGradient></defs>';
- const sun='<g class="sun-rays"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9.2 9.2l4.2 4.2m21.2 21.2 4.2 4.2m0-29.6-4.2 4.2M13.4 34.6l-4.2 4.2"/></g><circle class="sun-core" cx="24" cy="24" r="8"/>';
- const moon='<path class="moon-shape" d="M30 5a19 19 0 1 0 13 29A17 17 0 0 1 30 5Z"/>';
- const cloud='<g><path class="cloud-back" d="M13 34h20a8 8 0 0 0 1-16 12 12 0 0 0-22-2 9 9 0 0 0 1 18Z"/><path class="cloud-front" d="M9 36h24a8 8 0 0 0 1-16 11 11 0 0 0-20-2 9 9 0 0 0-5 18Z"/></g>';
- const drops=n=>Array.from({length:n},(_,i)=>{const xs=n===1?[24]:n===2?[17,31]:n===3?[12,24,36]:n===4?[10,20,30,40]:[8,18,28,38,24,14,34];const x=xs[i]||24,y=38+(i%2)*2;return `<path class="rain-drop" d="M${x} ${y}c-1.8 3-3 4.5-3 6.2a3 3 0 0 0 6 0c0-1.7-1.2-3.2-3-6.2Z"/>`}).join('');
- let body='';
- if(kind==='sun')body=sun;
- else if(kind==='moon')body=moon;
- else if(kind==='suncloud')body=sun+'<g transform="translate(7 5) scale(.86)">'+cloud+'</g>';
- else if(kind==='nightCloud')body=moon+'<g transform="translate(7 7) scale(.82)">'+cloud+'</g>';
- else if(kind==='cloud')body=cloud;
- else if(kind==='fog')body='<g class="fog-line"><path d="M8 17h31M4 25h37M10 33h29"/></g>';
- else if(kind==='lightRain'||kind==='moderateRain'||kind==='heavyRain')body=cloud+drops(kind==='lightRain'?2:kind==='moderateRain'?4:7);
- else if(kind==='snow')body=cloud+'<g class="snowflake"><path d="M14 39v7m-3.5-3.5h7m-6-2.5 5 5m-5 0 5-5M31 39v7m-3.5-3.5h7m-6-2.5 5 5m-5 0 5-5"/></g>';
- else if(kind==='storm')body=cloud+drops(4)+'<path class="lightning" d="m25 29-7 11h6l-2 8 11-14h-7l3-5Z"/>';
- else body=cloud;
- return `<svg viewBox="0 0 48 48" role="img" aria-hidden="true">${defs}${body}</svg>`;
-}
-function weatherTime(value){if(!value)return '—:—';const d=new Date(value);return Number.isNaN(d.getTime())?'—:—':d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});}
-function weatherAgeLabel(timestamp){const mins=Math.max(0,Math.floor((Date.now()-timestamp)/60000));if(mins<1)return 'Last updated just now';if(mins<60)return `Last updated ${mins} min${mins===1?'':'s'} ago`;const h=Math.floor(mins/60),m=mins%60;return `Last updated ${h}h${m?` ${m}m`:''} ago`;}
-function renderWeather(data,forceStale=false){
- $('weatherEnable').hidden=true;
- if(data.city)$('weatherCity').textContent=data.city;
- const age=Date.now()-data.fetchedAt, stale=forceStale||age>=60*1000;
- $('weatherLiveState').hidden=stale;$('weatherStaleState').hidden=!stale;
- if(stale)$('weatherUpdatedText').textContent=weatherAgeLabel(data.fetchedAt);
- const [label,icon]=weatherCondition(data);$('weatherCondition').textContent=label;$('weatherSymbol').innerHTML=weatherIcon(icon);$('weatherSunrise').textContent=weatherTime(data.sunrise);$('weatherSunset').textContent=weatherTime(data.sunset);
- $('weatherTemp').textContent=Number.isFinite(data.temp)?`${Math.round(data.temp)}°C`:'—°C';
- $('weatherQnh').textContent=Number.isFinite(data.pressure)?`${(data.pressure*0.029529983).toFixed(2)} inHg`:'— inHg';
- $('weatherWind').textContent=Number.isFinite(data.windDir)&&Number.isFinite(data.windSpeed)?`${String(Math.round(data.windDir)%360).padStart(3,'0')}/${String(Math.round(data.windSpeed)).padStart(2,'0')} KTS`:'—/— KTS';
- $('weatherMessage').textContent=`Weather model update: ${new Date(data.observedAt||data.fetchedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
-}
-function getSavedWeather(){try{return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||'null')}catch(e){return null}}
-function weatherSetStale(forceStale=false){const saved=getSavedWeather();if(saved)renderWeather(saved,forceStale);else{$('weatherLiveState').hidden=true;$('weatherStaleState').hidden=false;$('weatherUpdatedText').textContent='No saved weather';}}
-function updateWeatherAge(){const saved=getSavedWeather();if(saved)renderWeather(saved);}
-async function tryAutoWeatherOnOpen(){
- // Avoid prompting on page load. If location was already granted, refresh automatically.
- try{
-  if(!('geolocation' in navigator))return;
-  if(navigator.permissions&&navigator.permissions.query){
-   const permission=await navigator.permissions.query({name:'geolocation'});
-   if(permission.state==='granted'){await refreshWeather();return;}
+const DB_NAME='pilot-flight-logbook', DB_VERSION=3, STORE='flights', DOC_STORE='documents';
+let db, flights=[], documents=[], editId=null, deferredPrompt=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fields=['date','arrivalDate','registration','aircraftType','engineCategory','from','to','offBlock','onBlock','duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument','emergencySortie','instructor','pilotInCommand','coPilotStudent','takeoffs','landings','remarks'];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function parseTime(v){if(v===null||v===undefined||v==='')return 0;if(typeof v==='number'){if(v>0&&v<1)return Math.round(v*1440); if(v>=1&&v<24&&String(v).includes('.'))return Math.round(v*60);return Math.round(v*60)}let s=String(v).trim();if(!s)return 0;if(/^\d+:\d{1,2}$/.test(s)){let [h,m]=s.split(':').map(Number);return h*60+m}if(/^\d+(\.\d+)?$/.test(s))return Math.round(parseFloat(s)*60);return 0}
+function timeStr(m){m=Math.max(0,Math.round(Number(m)||0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function fmtDate(d){if(!d)return '—';let x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})}
+function normalDate(v){if(!v)return '';if(typeof v==='number'){// Excel serial date
+ let d=new Date(Date.UTC(1899,11,30)+v*86400000);return d.toISOString().slice(0,10)}
+ let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000; // default day/month/year; swap only if first > 12
+ let day=a,month=b;if(a<=12&&b>12){month=a;day=b}return `${y}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+ let d=new Date(s);return isNaN(d)?s:d.toISOString().slice(0,10)}
+function openDB(){return new Promise((resolve,reject)=>{
+ if(!('indexedDB' in window)){reject(new Error('IndexedDB is not available in this browser context.'));return}
+ let r;
+ try{r=indexedDB.open(DB_NAME,DB_VERSION)}catch(e){reject(e);return}
+ r.onupgradeneeded=()=>{
+  const d=r.result;
+  if(!d.objectStoreNames.contains(STORE)){
+   const st=d.createObjectStore(STORE,{keyPath:'id'});
+   st.createIndex('date','date');
+  }else{
+   const st=r.transaction.objectStore(STORE);
+   if(!st.indexNames.contains('date'))st.createIndex('date','date');
   }
- }catch(e){}
- $('weatherEnable').hidden=false;
-} 
-async function reverseWeatherCity(lat,lon){
- try{
-  const response=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`,{cache:'no-store'});
-  if(!response.ok)return null;const place=await response.json();
-  return place.locality||place.city||place.localityInfo?.administrative?.[0]?.name||place.principalSubdivision||null;
- }catch(e){return null;}
+  if(!d.objectStoreNames.contains(DOC_STORE)){
+   const ds=d.createObjectStore(DOC_STORE,{keyPath:'id'});
+   ds.createIndex('name','name');
+  }else{
+   const ds=r.transaction.objectStore(DOC_STORE);
+   if(!ds.indexNames.contains('name'))ds.createIndex('name','name');
+  }
+ };
+ r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>d.close();resolve(d)};
+ r.onerror=()=>reject(r.error||new Error('Unknown IndexedDB open error'));
+ r.onblocked=()=>reject(new Error('Database upgrade is blocked by another open Flight Logbook tab. Close other tabs or the installed app and retry.'));
+})}
+function allDocumentsDB(){return new Promise((res,rej)=>{let r=db.transaction(DOC_STORE).objectStore(DOC_STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+function saveDocumentDB(d){return new Promise((res,rej)=>{let r=db.transaction(DOC_STORE,'readwrite').objectStore(DOC_STORE).put(d);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function deleteDocumentDB(id){return new Promise((res,rej)=>{let r=db.transaction(DOC_STORE,'readwrite').objectStore(DOC_STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function documentDaysLeft(d){if(d.noValidity||!d.validUpto||String(d.validUpto).toUpperCase()==='NA')return 'NA';let x=new Date(d.validUpto+'T00:00:00');if(isNaN(x))return 'NA';let today=new Date();today.setHours(0,0,0,0);return Math.ceil((x.getTime()-today.getTime())/86400000)}
+function documentStatus(d){let n=documentDaysLeft(d);if(n==='NA')return {label:'NA',kind:'na'};if(n<0)return {label:'Expired',kind:'expired'};if(n<=30)return {label:n===0?'Expires today':`Expires in ${n} day${n===1?'':'s'}`,kind:'soon'};return {label:'Valid',kind:'valid'}}
+function allDB(){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+function saveDB(f){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).put(f);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function delDB(id){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function clearDB(){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),3000)}
+function sum(key,arr=flights){return arr.reduce((a,f)=>a+(Number(f[key])||0),0)}
+function totalMinutes(f){return Number(f.duration)||0}
+function h(key,arr=flights){return timeStr(sum(key,arr))}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function switchTab(tab){$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==tab));$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='flights')renderFlights();if(tab==='reports')renderReports();if(tab==='documents')renderDocuments();if(tab==='dashboard')renderDashboard();window.scrollTo(0,0)}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
+function isME(f){if(f.engineCategory==='ME')return true;if(f.engineCategory==='SE')return false;let t=String(f.aircraftType||'').toLowerCase();return /\b(me|multi|multiengine|multi-engine|twin|da ?42|p2006t)\b/.test(t)}
+function latestDate(arr, predicate=()=>true){return arr.filter(f=>f.date&&predicate(f)).map(f=>f.date).sort().pop()||''}
+function inCurrentMonth(f){let now=new Date(),d=f.date||'';return d.startsWith(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`)}
+const FDTL_WINDOWS=[{days:1,limit:480,label:'1 Day'},{days:7,limit:2100,label:'7 Days'},{days:14,limit:3900,label:'14 Days'},{days:28,limit:6000,label:'28 Days'},{days:30,limit:7500,label:'30 Days'},{days:90,limit:18000,label:'90 Days'},{days:365,limit:60000,label:'365 Days'}];
+function dateMinusDays(iso,days){let d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function renderFDTL(){
+ const input=$('#fdtlDate');if(!input)return;
+ if(!input.value)input.value=new Date().toISOString().slice(0,10);
+ const anchor=input.value;if(!anchor){$('#fdtlTable').innerHTML='<p class="muted">Choose a reference date.</p>';return}
+ const totals=FDTL_WINDOWS.map(w=>{let start=dateMinusDays(anchor,w.days-1);let mins=sum('duration',flights.filter(f=>(f.date||'')>=start&&(f.date||'')<=anchor));return {...w,start,mins,remaining:w.limit-mins}});
+ const daily=totals[0];
+ $('#fdtlTable').innerHTML=`<div class="tablewrap"><table style="min-width:550px"><thead><tr><th>Days</th><th>Flight time</th><th>Reference limit</th><th>Remaining</th></tr></thead><tbody>${totals.map(w=>`<tr><td><b>${w.label}</b><br><span class="muted small">${safe(fmtDate(w.start))} – ${safe(fmtDate(anchor))}</span></td><td><b>${timeStr(w.mins)}</b></td><td>${timeStr(w.limit)}</td><td><span class="pill" style="${w.remaining<0?'background:#fde8e7;color:#b42318':'background:#e8f6ee;color:#16794b'}">${w.remaining<0?'Exceeded by '+timeStr(-w.remaining):timeStr(w.remaining)}</span></td></tr>`).join('')}</tbody></table></div><div class="stat" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="label">Remaining for selected day</div></div><div class="value" style="font-size:24px;color:${daily.remaining<0?'var(--red)':'var(--green)'}">${daily.remaining<0?'−'+timeStr(-daily.remaining):timeStr(daily.remaining)}</div></div>`;
 }
-async function refreshWeather(){
- if(weatherBusy)return;weatherBusy=true;const btn=$('weatherRefresh');btn.disabled=true;$('weatherMessage').textContent='Getting local weather…';
- try{
-  if(!('geolocation' in navigator))throw Error('Location is not supported by this browser.');
-  const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:10*60*1000}));
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation,rain,showers,snowfall,is_day&daily=sunrise,sunset&wind_speed_unit=kn&timezone=auto`;
-  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Weather service unavailable.');
-  const json=await response.json(),c=json.current||{};
-  const data={temp:Number(c.temperature_2m),code:Number(c.weather_code),pressure:Number(c.pressure_msl),windSpeed:Number(c.wind_speed_10m),windDir:Number(c.wind_direction_10m),cloudCover:Number(c.cloud_cover),precipitation:Number(c.precipitation),rain:Number(c.rain),showers:Number(c.showers),snowfall:Number(c.snowfall),isDay:Number(c.is_day),sunrise:json.daily?.sunrise?.[0]||null,sunset:json.daily?.sunset?.[0]||null,observedAt:c.time?new Date(c.time).getTime():Date.now(),fetchedAt:Date.now()};
-  if(!Number.isFinite(data.temp)||!Number.isFinite(data.pressure))throw Error('Weather data is incomplete.');
-  data.city=await reverseWeatherCity(lat,lon)||'Local area';
-  localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify(data));renderWeather(data);
- }catch(err){
-  $('weatherEnable').hidden=false;
-  weatherSetStale(true);const msg=err&&err.code===1?'Location permission denied. Allow location access to get weather.':(err&&err.code===3?'Location request timed out. Tap refresh to retry.':'Unable to update weather. Check internet and location permission.');
-  $('weatherMessage').textContent=msg;
-  const saved=(()=>{try{return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||'null')}catch{return null}})();
-  if(!saved){$('weatherLiveState').hidden=true;$('weatherStaleState').hidden=false;$('weatherUpdatedText').textContent='No saved weather';}
- }finally{weatherBusy=false;btn.disabled=false;}
+$('#fdtlDate')?.addEventListener('change',renderFDTL);
+function renderDashboard(){
+ $('#s-total').textContent=h('duration');$('#s-dual').textContent=h('dual');$('#s-pic').textContent=h('pic');$('#s-night').textContent=h('night');$('#s-xc').textContent=h('xc');$('#s-inst').textContent=timeStr(sum('instrument')+sum('simulatedInstrument'));
+ let sorted=[...flights].sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('#s-last').textContent=sorted[0]?.date?fmtDate(sorted[0].date):'—';$('#s-aircraft').textContent=new Set(flights.map(f=>f.registration).filter(Boolean)).size;
+ const lastDualDate=latestDate(flights,f=>(+f.dual||0)>0);
+ const lastPicDate=latestDate(flights,f=>(+f.pic||0)>0);
+ const daysSince=date=>{if(!date)return '—';const [y,m,d]=date.split('-').map(Number);const flightDay=new Date(y,m-1,d);const today=new Date();today.setHours(0,0,0,0);return String(Math.max(0,Math.floor((today-flightDay)/86400000)));};
+ $('#s-days-dual').textContent=lastDualDate?`${daysSince(lastDualDate)} days ago`:'No dual flight yet';
+ $('#s-days-pic').textContent=lastPicDate?`${daysSince(lastPicDate)} days ago`:'No PIC flight yet';
+ $('#s-last-dual').textContent=lastDualDate?fmtDate(lastDualDate):'—';
+ $('#s-last-pic').textContent=lastPicDate?fmtDate(lastPicDate):'—';
+ const now=new Date(),ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`,monthFlights=flights.filter(f=>(f.date||'').startsWith(ym));
+ const weekTotal=n=>sum('duration',monthFlights.filter(f=>{let day=Number((f.date||'').slice(8,10));return n===1?day>=1&&day<=7:n===2?day>=8&&day<=14:n===3?day>=15&&day<=21:day>=22}));
+ const last3Start=new Date(now.getFullYear(),now.getMonth()-3,1),last3End=new Date(now.getFullYear(),now.getMonth(),0);
+ const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const last3StartKey=isoLocal(last3Start),last3EndKey=isoLocal(last3End);
+ const threeMonths=flights.filter(f=>(f.date||'')>=last3StartKey&&(f.date||'')<=last3EndKey);
+ const last12StartKey=isoLocal(new Date(now.getFullYear(),now.getMonth()-12,1));
+ const twelveMonths=flights.filter(f=>(f.date||'')>=last12StartKey&&(f.date||'')<=isoLocal(now));
+ const se=flights.filter(f=>!isME(f)),me=flights.filter(isME);
+ // Entry sequence, not flight date, determines what happened after the latest Dual entry.
+ // Legacy records without entryOrder fall back to their existing serialNumber, then array order.
+ const entrySequence=f=>Number.isFinite(Number(f.entryOrder))&&f.entryOrder!==''?Number(f.entryOrder):(Number(f.serialNumber)||flights.indexOf(f)+1);
+ const dualEntries=flights.filter(f=>(Number(f.dual)||0)>0);
+ const latestDualEntry=dualEntries.reduce((latest,f)=>!latest||entrySequence(f)>entrySequence(latest)?f:latest,null);
+ const latestDualSequence=latestDualEntry?entrySequence(latestDualEntry):-Infinity;
+ // Count only PIC time from PIC entries saved after that Dual entry.
+ const afterDual=flights.reduce((total,f)=>total+(entrySequence(f)>latestDualSequence?(Number(f.pic)||0):0),0);
+ const lastEmergency=latestDate(flights,f=>f.emergencySortie===true||f.emergencySortie==='true'||f.emergencySortie==='yes');
+ const statItems=[['Last flown date',latestDate(flights)?fmtDate(latestDate(flights)):'—'],['Last emergencies sortie date',lastEmergency?fmtDate(lastEmergency):'—'],['Hours after last dual sortie',timeStr(afterDual)],['Total hrs (SE + ME)',`${h('duration',se)} + ${h('duration',me)} = ${h('duration')}`],['1st week flying hours',timeStr(weekTotal(1))],['2nd week flying hours',timeStr(weekTotal(2))],['3rd week flying hours',timeStr(weekTotal(3))],['4th week flying hours',timeStr(weekTotal(4))],['Hours in current month',h('duration',monthFlights)],['Hours in last three months',h('duration',threeMonths)],['Total PIC',h('pic')],['Local PIC',h('localPic')],['Total IF (SE + ME)',`${timeStr(sum('instrument',se)+sum('simulatedInstrument',se))} + ${timeStr(sum('instrument',me)+sum('simulatedInstrument',me))} = ${timeStr(sum('instrument')+sum('simulatedInstrument'))}`],['Night PIC',h('nightPic')],['Cross country dual',h('crossCountryDual')],['Cross Country PIC',h('crossCountryPic')],['Day Dual',h('dayDual')],['Night Dual',h('nightDual')]];
+ $('#statusStats').innerHTML=statItems.map(([label,value])=>`<div class="stat"><div class="label">${safe(label)}</div><div class="value" style="font-size:${String(value).length>16?'17px':'22px'}">${safe(value)}</div>${label==='Last emergencies sortie date'&&lastEmergency?`<div class="rf-badge" style="display:inline-block;margin-top:8px">${safe(daysSince(lastEmergency))} days ago</div>`:label==='Last flown date'&&latestDate(flights)?`<div class="rf-badge" style="display:inline-block;margin-top:8px">${safe(daysSince(latestDate(flights)))} days ago</div>`:''}</div>`).join('');
+ const dualDays=daysSince(lastDualDate),picDays=daysSince(lastPicDate);
+ $('#currentMonthLabel').textContent=`Current Month (${now.toLocaleString('en',{month:'short'})})`;$('#currentMonthValue').textContent=h('duration',monthFlights);
+ $('#last3Label').textContent=`Last 3 Months (${last3Start.toLocaleString('en',{month:'short'})}–${last3End.toLocaleString('en',{month:'short'})})`;$('#last3Value').textContent=h('duration',threeMonths);$('#last12Value').textContent=h('duration',twelveMonths);
+ renderFDTL();
+ let recent=sorted.slice(0,6);$('#recent').innerHTML=recent.length?tableHTML(recent,false):'<div class="empty">No flights yet. Add your first flight to get started.</div>';
+ let months={};flights.forEach(f=>{let k=(f.date||'').slice(0,7);if(k)months[k]=(months[k]||0)+totalMinutes(f)});let top=Object.entries(months).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6),max=Math.max(1,...top.map(x=>x[1]));
+ $('#monthlyBars').innerHTML=top.length?top.map(([m,v])=>{let [yy,mm]=m.split('-').map(Number),label=new Date(yy,mm-1,1).toLocaleString('en',{month:'short'});return `<div class="month-col"><div class="month-value">${timeStr(v)}</div><div class="month-track"><div class="month-bar" style="height:${Math.max(3,v/max*100)}%"></div></div><div class="month-label">${safe(label)}</div></div>`}).join(''):'<div class="empty">Monthly totals will appear here after flights are added.</div>';
+ const avg=top.length?Math.round(top.reduce((a,x)=>a+x[1],0)/top.length):0;$('#monthlyAverage').textContent=timeStr(avg);$('#periodTotal').textContent=timeStr(top.reduce((a,x)=>a+x[1],0));
 }
-$('weatherRefresh').addEventListener('click',refreshWeather);
-$('weatherEnable').addEventListener('click',async()=>{
- const btn=$('weatherEnable');btn.disabled=true;btn.textContent='Requesting location…';
- await refreshWeather();
- btn.disabled=false;btn.textContent='Enable location & get weather';
-});
-weatherSetStale();
-tryAutoWeatherOnOpen();
-// Switch from Live to the last-updated state at the 60-second mark.
-setInterval(updateWeatherAge,1000);
-
-const VERSION_URL = "./version.json";
-let currentAppVersion = null;
-function escapeWhatsNewText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderWhatsNewItems(targetId,items){
- const target=$(targetId);const list=Array.isArray(items)?items:[];
- target.innerHTML=list.map(item=>{
-  const obj=(item&&typeof item==='object')?item:{title:String(item??''),description:''};
-  const title=escapeWhatsNewText(obj.title||'');const description=escapeWhatsNewText(obj.description||'');
-  return `<li><span class="whatsnew-item-title">${title}</span>${description?`<span class="whatsnew-item-description">${description}</span>`:''}</li>`;
- }).join('');
+function flightClockMinutes(f){
+ const raw=f.offBlock||f.offblock||f.takeoffTime||f.takeOffTime||f.departureTime||'';
+ const m=String(raw).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+ return m?Number(m[1])*60+Number(m[2]):-1;
 }
-function showWhatsNew(data){
- const version=String(data.version||'');
- $('whatsNewVersion').textContent=`Version ${version}`;
- $('whatsNewPreviousVersion').textContent=`Version ${String(data.previousVersion||'1.1.8')}`;
- renderWhatsNewItems('whatsNewList',data.changes||[]);
- renderWhatsNewItems('whatsNewPreviousList',data.previousChanges||[]);
- $('whatsNewOverlay').classList.add('open');$('whatsNewOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+function flightDateKey(f){
+ const raw=String(f.date||'').trim();
+ if(/^\d{4}-\d{2}-\d{2}/.test(raw))return raw.slice(0,10);
+ const parsed=Date.parse(raw);
+ return Number.isNaN(parsed)?raw: new Date(parsed).toISOString().slice(0,10);
 }
-function closeWhatsNew(){
- $('whatsNewOverlay').classList.remove('open');$('whatsNewOverlay').setAttribute('aria-hidden','true');document.body.style.overflow='';
- if(currentAppVersion){
-  localStorage.setItem('loadTrimChangelogSeenVersion',currentAppVersion);
-  localStorage.setItem('loadTrimInstalledVersion',currentAppVersion);
+function compareFlightsChronological(a,b){
+ const da=flightDateKey(a),db=flightDateKey(b);
+ const byDate=da.localeCompare(db);
+ if(byDate)return byDate;
+ const ta=flightClockMinutes(a),tb=flightClockMinutes(b);
+ // If both entries have off-block times, use them as the same-day ordering key.
+ if(ta>=0&&tb>=0&&ta!==tb)return ta-tb;
+ // Entries without a usable time are kept after timed entries for that date.
+ if(ta>=0&&tb<0)return -1;
+ if(ta<0&&tb>=0)return 1;
+ return ((Number(a.serialNumber)||0)-(Number(b.serialNumber)||0)) || String(a.id).localeCompare(String(b.id));
+}
+function tableHTML(arr,actions=true){
+ const val=x=>safe(x===undefined||x===null||x===''?'—':String(x));
+ const tm=k=>timeStr(+k||0);
+ const chronological=[...flights].sort(compareFlightsChronological);
+ const serialById=new Map(chronological.map((f,i)=>[f.id,i+1]));
+ const total=k=>timeStr(arr.reduce((n,f)=>n+(Number(f[k])||0),0));
+ const actual=f=>Number(f.actualInstrument??f.instrument)||0;
+ const simulated=f=>Number(f.simulatedInstrument)||0;
+ const rows=arr.map(f=>`<tr>${actions?`<td class="num-cell">${serialById.get(f.id)||'—'}</td>`:''}<td>${val(fmtDate(f.date))}<div class="subcell">${f.arrivalDate&&f.arrivalDate!==f.date?'Arr. '+val(fmtDate(f.arrivalDate)):''}</div></td><td><strong>${val(f.registration)}</strong></td><td>${val(f.aircraftType)}<div class="subcell">${val(f.engineCategory||'SE')}</div></td><td>${val(f.from)}<div class="subcell">Off: ${val(f.offBlock)}</div></td><td>${val(f.to)}<div class="subcell">On: ${val(f.onBlock)}</div></td><td class="time-cell"><strong>${tm(f.duration)}</strong></td><td class="time-cell">${tm(f.dual)}</td><td class="time-cell">${tm(f.pic)}</td><td class="time-cell">${tm(f.xc)}</td><td class="time-cell">${tm(f.night)}</td><td class="time-cell">${tm(actual(f))}</td><td class="time-cell">${tm(simulated(f))}</td><td class="num-cell">${val(f.takeoffs??0)}</td><td class="num-cell">${val(f.landings??0)}</td><td>${val(f.pilotInCommand||f.instructor)}</td><td>${val(f.coPilotStudent||f.copilotStudent||f.studentPilot||f.studentName)}</td><td class="exercise-cell">${val(f.instructionalExercises||f.remarks)}</td>${actions?`<td class="action-cell"><button data-edit="${safe(f.id)}">Edit</button><button class="danger" data-delete="${safe(f.id)}">Delete</button></td>`:''}</tr>`).join('');
+ let totals='';
+ if(actions){
+   totals=`<tr class="flight-total-row"><td colspan="6"><strong>${$('#flightCategoryFilter')?.value ? 'FILTERED TOTAL' : 'COLUMN TOTALS'}</strong><span class="total-count">${arr.length} flights</span></td><td class="time-cell">${total('duration')}</td><td class="time-cell">${total('dual')}</td><td class="time-cell">${total('pic')}</td><td class="time-cell">${total('xc')}</td><td class="time-cell">${total('night')}</td><td class="time-cell">${timeStr(arr.reduce((n,f)=>n+actual(f),0))}</td><td class="time-cell">${timeStr(arr.reduce((n,f)=>n+simulated(f),0))}</td><td class="num-cell">${arr.reduce((n,f)=>n+(Number(f.takeoffs)||0),0)}</td><td class="num-cell">${arr.reduce((n,f)=>n+(Number(f.landings)||0),0)}</td><td colspan="3">${$('#flightCategoryFilter')?.value ? safe($('#flightCategoryFilter').selectedOptions[0]?.textContent||'Filtered') : 'All entries'}</td><td></td></tr>`;
  }
- localStorage.removeItem('loadTrimPendingVersion');
+ return `<div class="tablewrap logbook-wrap"><table class="logbook-table"><thead>
+ <tr class="group-head">${actions?'<th rowspan="2">S. No.</th>':''}<th rowspan="2">Date of flight</th><th colspan="2">Aircraft</th><th colspan="2">Flight details</th><th rowspan="2">Total time</th><th colspan="4">Flight time</th><th colspan="2">Instrument</th><th colspan="2">Take-offs / landings</th><th colspan="3">Crew & exercise</th>${actions?'<th rowspan="2">Actions</th>':''}</tr>
+ <tr><th>Registration</th><th>Type / SE-ME</th><th>Departure</th><th>Arrival</th><th>Dual</th><th>PIC</th><th>Cross-country</th><th>Night</th><th>Actual</th><th>Simulated</th><th>Take-offs</th><th>Landings</th><th>Pilot in Command</th><th>Co-Pilot / Student</th><th>Instructional Exercise</th></tr>
+ </thead><tbody>${rows}${totals}</tbody></table></div>`
 }
-$('whatsNewClose').addEventListener('click',closeWhatsNew);
-async function checkForAppUpdate() {
-  if (!location.protocol.startsWith("http")) return;
-  try {
-    const response = await fetch(VERSION_URL + "?check=" + Date.now(), {cache:"no-store"});
-    if (!response.ok) return;
-    const data = await response.json();
-    const latest = String(data.version || "");
-    if (!latest) return;
-    const installed = localStorage.getItem("loadTrimInstalledVersion");
-    const seen = localStorage.getItem("loadTrimChangelogSeenVersion");
-    const pending = localStorage.getItem("loadTrimPendingVersion");
-    currentAppVersion = latest;
-    const versionFooter = document.getElementById("appVersionFooter");
-if (versionFooter) {
-  versionFooter.textContent = `Version ${latest}`;
+function flightHasCategory(f,category){
+ const positive=k=>(Number(f[k])||0)>0;
+ if(category==='pic')return ['pic','localPic','nightPic','crossCountryPic'].some(positive);
+ if(category==='dual')return ['dual','dayDual','nightDual','crossCountryDual'].some(positive);
+ if(category==='xc')return ['xc','crossCountryDual','crossCountryPic'].some(positive);
+ if(category==='night')return ['night','nightPic','nightDual'].some(positive);
+ if(category==='actual')return positive('actualInstrument')||positive('instrument');
+ if(category==='simulated')return positive('simulatedInstrument');
+ return true;
 }
-    // Show once after a successful update. This also supports the older updater,
-    // which stored the new version before reloading and therefore has no pending flag.
-    if (installed && (pending === latest || installed === latest) && seen !== latest) {
-      showWhatsNew(data);
-    } else if (installed && installed !== latest) {
-      $("updateBanner").style.display = "block";
-    } else if (!installed) {
-      // First installation: record version without showing an update announcement.
-      localStorage.setItem("loadTrimInstalledVersion", latest);
-    }
-  } catch (e) {}
+function renderFlights(){
+ let q=$('#searchFlights').value.toLowerCase(),year=$('#yearFilter').value,category=$('#flightCategoryFilter')?.value||'';
+ let years=[...new Set(flights.map(f=>(f.date||'').slice(0,4)).filter(Boolean))].sort().reverse();let select=$('#yearFilter'),old=select.value;select.innerHTML='<option value="">All years</option>'+years.map(y=>`<option>${safe(y)}</option>`).join('');select.value=years.includes(old)?old:'';
+ let arr=[...flights].filter(f=>(!year||(f.date||'').startsWith(year))&&flightHasCategory(f,category)&&[f.date,f.registration,f.aircraftType,f.from,f.to,f.instructor,f.pilotInCommand,f.coPilotStudent,f.copilotStudent,f.instructionalExercises,f.remarks].join(' ').toLowerCase().includes(q)).sort((a,b)=>$('#dateSort').value==='oldest'?compareFlightsChronological(a,b):compareFlightsChronological(b,a));
+ $('#flightTable').innerHTML=arr.length?tableHTML(arr,true):'<div class="empty">No matching flights for the selected filters.</div>';
+ $$('[data-edit]').forEach(b=>b.onclick=()=>openFlight(b.dataset.edit));$$('[data-delete]').forEach(b=>b.onclick=()=>deleteFlight(b.dataset.delete));
 }
-$("updateNowBtn").addEventListener("click", async () => {
-  const btn = $("updateNowBtn"); btn.disabled = true; btn.textContent = "Updating…";
-  try {
-    if (currentAppVersion) localStorage.setItem("loadTrimPendingVersion", currentAppVersion);
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(reg => reg.unregister()));
-    }
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k.startsWith("load-trim-offline-")).map(k => caches.delete(k)));
-    }
-    const url = new URL(window.location.href);
-    url.searchParams.set("appVersion", currentAppVersion || Date.now());
-    window.location.replace(url.toString());
-  } catch (e) { window.location.reload(); }
-});
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+$('#searchFlights').addEventListener('input',renderFlights);$('#yearFilter').addEventListener('change',renderFlights);$('#dateSort').addEventListener('change',renderFlights);$('#flightCategoryFilter').addEventListener('change',renderFlights);$('#clearFilters').onclick=()=>{$('#searchFlights').value='';$('#yearFilter').value='';$('#dateSort').value='newest';$('#flightCategoryFilter').value='';renderFlights()};
+function field(label,name,value='',type='text',opts=null,span=''){let input=opts?`<select name="${name}">${opts.map(o=>`<option ${String(value)===String(o[0])?'selected':''} value="${safe(o[0])}">${safe(o[1])}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${safe(value)}" ${type==='number'?'min="0" step="1"':''}>`;return `<div class="field ${span}"><label>${label}</label>${input}</div>`}
+function openFlight(id=null){
+ editId=id;let f=flights.find(x=>x.id===id)||{date:new Date().toISOString().slice(0,10),arrivalDate:'',registration:'',aircraftType:'',engineCategory:'SE',from:'',to:'',offBlock:'',onBlock:'',duration:0,dual:0,pic:0,localPic:0,nightPic:0,xc:0,crossCountryDual:0,crossCountryPic:0,dayDual:0,nightDual:0,night:0,instrument:0,simulatedInstrument:0,emergencySortie:false,instructor:'',pilotInCommand:'',coPilotStudent:'',takeoffs:0,landings:0,remarks:''};
+ let v=k=>k==='duration'||['dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument'].includes(k)?timeStr(f[k]):(f[k]??'');
+ const legacyPIC=f.pilotInCommand||f.instructor||'';
+ $('#modalRoot').innerHTML=`<div class="modalback"><div class="modal"><div class="modalhead"><h2>${id?'Edit flight':'Add flight'}</h2><button id="closeModal" type="button">✕ Close</button></div><form id="flightForm"><div class="formgrid">
+ <div class="field"><label>Serial number</label><input value="${id?safe(String(f.serialNumber||flights.findIndex(x=>x.id===id)+1)):'Auto-assigned on save'}" disabled></div>
+ ${field('Date of flight *','date',v('date'),'date')}
+ ${field('Arrival date','arrivalDate',v('arrivalDate')||v('date'),'date')}
+ ${field('Aircraft registration','registration',v('registration'))}
+ ${field('Aircraft type','aircraftType',v('aircraftType'))}
+ ${field('Engine category','engineCategory',f.engineCategory||'SE','text',[['SE','Single Engine (SE)'],['ME','Multi Engine (ME)']])}
+ ${field('Pilot in Command','pilotInCommand',legacyPIC)}
+ ${field('Co-Pilot or Student','coPilotStudent',v('coPilotStudent'))}
+ ${field('Departure aerodrome','from',v('from'))}
+ ${field('Arrival aerodrome','to',v('to'))}
+ ${field('Off-block / take-off time','offBlock',v('offBlock'))}
+ ${field('On-block / landing time','onBlock',v('onBlock'))}
+ ${field('Total flight time (HH:MM) *','duration',v('duration'))}
+ ${field('Dual received (HH:MM)','dual',v('dual'))}
+ ${field('PIC time (HH:MM)','pic',v('pic'))}
+ ${field('Local PIC (HH:MM)','localPic',v('localPic'))}
+ ${field('Night PIC (HH:MM)','nightPic',v('nightPic'))}
+ ${field('Cross-country (HH:MM)','xc',v('xc'))}
+ ${field('Cross-country dual (HH:MM)','crossCountryDual',v('crossCountryDual'))}
+ ${field('Cross-country PIC (HH:MM)','crossCountryPic',v('crossCountryPic'))}
+ ${field('Day dual (HH:MM)','dayDual',v('dayDual'))}
+ ${field('Night dual (HH:MM)','nightDual',v('nightDual'))}
+ ${field('Night flight (HH:MM)','night',v('night'))}
+ ${field('Instrument actual (HH:MM)','instrument',v('instrument'))}
+ ${field('Instrument simulated / hood (HH:MM)','simulatedInstrument',v('simulatedInstrument'))}
+ ${field('Emergency sortie?','emergencySortie',f.emergencySortie?'yes':'no','text',[['no','No'],['yes','Yes']])}
+ ${field('Take-offs','takeoffs',v('takeoffs'),'number')}
+ ${field('Landings','landings',v('landings'),'number')}
+ <div class="field span2"><label>Instructional Exercise</label><textarea name="remarks">${safe(v('remarks'))}</textarea></div>
+ </div><p class="muted small">Use HH:MM for all time fields, e.g. 1:25. Leave a category blank or enter 0:00 if it does not apply.</p><div class="toolbar"><button class="primary" type="submit">Save flight</button><button type="button" id="cancelFlight">Cancel</button></div></form></div></div>`;
+ $('#closeModal').onclick=$('#cancelFlight').onclick=()=>$('#modalRoot').innerHTML='';
+ $('#flightForm').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),o={};for(let k of fields)o[k]=fd.get(k)||'';if(!o.date||!String(o.duration).trim()){toast('Enter the date and total flight time.');return}o.id=id||uid();o.date=normalDate(o.date);if(id){o.entryOrder=Number(f.entryOrder)||Number(f.serialNumber)||flights.indexOf(f)+1;}else{o.entryOrder=Math.max(0,...flights.map((x,i)=>Number(x.entryOrder)||Number(x.serialNumber)||i+1))+1;}if(f.entryDate!==undefined)o.entryDate=f.entryDate;o.arrivalDate=normalDate(o.arrivalDate||o.date);o.instructor=String(o.pilotInCommand||legacyPIC||'');for(let k of ['duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument'])o[k]=parseTime(o[k]);o.emergencySortie=o.emergencySortie==='yes';for(let k of ['takeoffs','landings'])o[k]=Number(o[k])||0;o.registration=String(o.registration).trim().toUpperCase();o.serialNumber=f.serialNumber||String(Math.max(0,...flights.map(x=>Number(x.serialNumber)||0))+1);await saveDB(o);$('#modalRoot').innerHTML='';await refresh();toast('Flight saved locally.')};
 }
-checkForAppUpdate();
-setInterval(checkForAppUpdate, 60000);
+async function deleteFlight(id){if(!confirm('Delete this flight entry? This cannot be undone unless you have a backup.'))return;await delDB(id);await refresh();toast('Flight deleted.')}
+$('#addFlight').onclick=$('#addFlightDash').onclick=()=>openFlight();$('#printDash').onclick=()=>window.print();
+async function refresh(){flights=await allDB();documents=await allDocumentsDB();renderDashboard();renderFlights();if(!$('#reports').classList.contains('hidden'))renderReports();if(!$('#documents').classList.contains('hidden'))renderDocuments()}
+function renderDocuments(){
+ const q=($('#searchDocuments').value||'').toLowerCase().trim(),filter=$('#documentFilter').value;
+ let arr=documents.filter(d=>`${d.name||''} ${d.number||''}`.toLowerCase().includes(q));
+ arr=arr.filter(d=>{let s=documentStatus(d);return filter==='all'||(filter==='na'&&s.kind==='na')||(filter==='expired'&&s.kind==='expired')||(filter==='soon'&&s.kind==='soon')||(filter==='valid'&&s.kind==='valid')});
+ arr.sort((a,b)=>{let x=documentDaysLeft(a),y=documentDaysLeft(b);if(x==='NA')return y==='NA'?String(a.name).localeCompare(String(b.name)):1;if(y==='NA')return -1;return x-y});
+ $('#documentTable').innerHTML=arr.length?`<div class="tablewrap"><table style="min-width:760px"><thead><tr><th>Document name</th><th>Number</th><th>Validity from</th><th>Valid upto</th><th>Days left</th><th>Status</th><th>Attachment</th><th>Actions</th></tr></thead><tbody>${arr.map(d=>{let n=documentDaysLeft(d),s=documentStatus(d),day=n==='NA'?'NA':n<0?`Expired ${Math.abs(n)} day${Math.abs(n)===1?'':'s'} ago`:String(n),style=s.kind==='expired'?'background:#fde8e7;color:#b42318':s.kind==='soon'?'background:#fff1d6;color:#8a5700':s.kind==='valid'?'background:#e8f6ee;color:#16794b':'';return `<tr><td><b>${safe(d.name||'—')}</b></td><td>${safe(d.number||'—')}</td><td>${safe(d.validFrom&&d.validFrom!=='NA'?fmtDate(d.validFrom):'—')}</td><td>${safe(d.validUpto&&d.validUpto!=='NA'?fmtDate(d.validUpto):'—')}</td><td><b>${safe(day)}</b></td><td><span class="pill" style="${style}">${safe(s.label)}</span></td><td>${d.attachment?`<span class="small">${safe(d.attachment.name||'Attached file')}</span><br><button type="button" data-doc-view="${safe(d.id)}">View</button> <button type="button" data-doc-download="${safe(d.id)}">Download</button>`:'<span class="muted">—</span>'}</td><td><button data-doc-edit="${safe(d.id)}">Edit</button> <button class="danger" data-doc-delete="${safe(d.id)}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No documents found. Press ＋ Add to add your first document.</div>';
+ $$('[data-doc-edit]').forEach(b=>b.onclick=()=>openDocument(b.dataset.docEdit));
+ $$('[data-doc-delete]').forEach(b=>b.onclick=()=>deleteDocument(b.dataset.docDelete));
+ $$('[data-doc-view]').forEach(b=>b.onclick=()=>openDocumentAttachment(b.dataset.docView,false));
+ $$('[data-doc-download]').forEach(b=>b.onclick=()=>openDocumentAttachment(b.dataset.docDownload,true));
+ const count=k=>documents.filter(d=>documentStatus(d).kind===k).length;
+ $('#documentSummary').innerHTML=statCard('Total documents',documents.length)+statCard('Expired',count('expired'))+statCard('Expiring within 30 days',count('soon'))+statCard('Valid',count('valid'))+statCard('No validity / NA',count('na'));
+}
+function openDocument(id=null){
+ const d=documents.find(x=>x.id===id)||{name:'',number:'',validFrom:'',validUpto:'',noValidity:false};
+ $('#modalRoot').innerHTML=`<div class="modalback"><div class="modal" style="max-width:650px"><div class="modalhead"><h2>${id?'Edit document':'Add document'}</h2><button id="closeDocModal" type="button">✕ Close</button></div><form id="documentForm"><div class="formgrid">
+ ${field('Document Name *','name',d.name||'')}${field('Number','number',d.number||'')}
+ ${field('Validity From','validFrom',d.validFrom&&d.validFrom!=='NA'?d.validFrom:'','date')}
+ ${field('Valid Upto','validUpto',d.validUpto&&d.validUpto!=='NA'?d.validUpto:'','date')}
+ <div class="field span2"><label>Days Left</label><input id="docDaysLeft" value="${safe(documentDaysLeft(d))}" readonly><div class="muted small">Calculated automatically. If validity does not apply, select NA.</div></div>
+ <div class="field span2"><label>Validity option</label><select name="noValidity" id="docNoValidity"><option value="no" ${!d.noValidity?'selected':''}>Has validity dates</option><option value="yes" ${d.noValidity||d.validUpto==='NA'?'selected':''}>No validity (NA)</option></select></div>
+ <div class="field span2"><label>Attach file (PDF, image or any file · max 10 MB)</label><input id="docAttachment" type="file"><div class="muted small">${d.attachment?`Current file: ${safe(d.attachment.name||'Attached file')} (${(Number(d.attachment.size||0)/1048576).toFixed(2)} MB)`:'No file attached.'}</div>${d.attachment?'<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="removeDocAttachment" type="checkbox" style="width:auto"> Remove current attachment</label>':''}</div>
+ </div><div class="toolbar" style="margin-top:14px"><button class="primary" type="submit">Save document</button><button type="button" id="cancelDoc">Cancel</button></div></form></div></div>`;
+ const from=$('#documentForm [name="validFrom"]'),upto=$('#documentForm [name="validUpto"]'),na=$('#docNoValidity');
+ function updateDays(){if(na.value==='yes'){from.disabled=upto.disabled=true;from.value=upto.value='';$('#docDaysLeft').value='NA'}else{from.disabled=upto.disabled=false;$('#docDaysLeft').value=upto.value?documentDaysLeft({validUpto:upto.value}):'NA'}}
+ na.onchange=updateDays;upto.onchange=updateDays;updateDays();
+ $('#closeDocModal').onclick=$('#cancelDoc').onclick=()=>$('#modalRoot').innerHTML='';
+ $('#documentForm').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),name=String(fd.get('name')||'').trim(),noValidity=fd.get('noValidity')==='yes';if(!name){toast('Enter a document name.');return}let doc={...(documents.find(x=>x.id===id)||{}),id:id||uid(),name,number:String(fd.get('number')||'').trim(),validFrom:noValidity?'NA':String(fd.get('validFrom')||''),validUpto:noValidity?'NA':String(fd.get('validUpto')||''),noValidity,updatedAt:new Date().toISOString()};if(!noValidity&&doc.validFrom&&doc.validUpto&&doc.validFrom>doc.validUpto){toast('Valid Upto must be on or after Validity From.');return}const attachmentInput=$('#docAttachment'),newFile=attachmentInput?.files?.[0],removeAttachment=$('#removeDocAttachment')?.checked;if(newFile&&newFile.size>10*1024*1024){toast('File is larger than 10 MB. Choose a smaller file.');return}if(removeAttachment)delete doc.attachment;if(newFile)doc.attachment={name:newFile.name,type:newFile.type||'application/octet-stream',size:newFile.size,blob:newFile};await saveDocumentDB(doc);$('#modalRoot').innerHTML='';await refresh();switchTab('documents');toast('Document saved on this device.')};
+}
+async function openDocumentAttachment(id,downloadFile=false){const d=documents.find(x=>x.id===id),a=d?.attachment;if(!a)return toast('No attachment found.');let blob=a.blob;if(!(blob instanceof Blob)){toast('Attachment data is unavailable.');return}const url=URL.createObjectURL(blob);if(downloadFile){const link=document.createElement('a');link.href=url;link.download=a.name||'document';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}else{const win=window.open(url,'_blank');if(!win){const link=document.createElement('a');link.href=url;link.download=a.name||'document';link.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}}
+async function deleteDocument(id){let d=documents.find(x=>x.id===id);if(d&&confirm(`Delete document "${d.name}"?`)){await deleteDocumentDB(id);await refresh();toast('Document deleted.')}}
+if($('#addDocument')) $('#addDocument').onclick=()=>openDocument();
+$('#searchDocuments').addEventListener('input',renderDocuments);$('#documentFilter').addEventListener('change',renderDocuments);
+
+function statCard(label,value){return `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div></div>`}
+function simpleTable(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function reportYearOptions(select, years, preferred){
+ const old=select.value;
+ select.innerHTML=years.map(y=>`<option value="${safe(y)}">${safe(y)}</option>`).join('') || `<option value="">No flight records</option>`;
+ if(years.includes(old)) select.value=old;
+ else if(years.includes(String(preferred))) select.value=String(preferred);
+ else if(years.length) select.value=years[0];
+}
+function renderReports(){
+ $('#reportStats').innerHTML=statCard('Flights',flights.length)+statCard('Total time',h('duration'))+statCard('Dual',h('dual'))+statCard('PIC',h('pic'))+statCard('XC',h('xc'))+statCard('Night',h('night'))+statCard('Instrument',timeStr(sum('instrument')+sum('simulatedInstrument')))+statCard('Landings',sum('landings'));
+ const yearSet=[...new Set(flights.map(f=>(f.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b.localeCompare(a));
+ const currentYear=String(new Date().getFullYear());
+ const yearSel=$('#yearlyReportYear'), monthSel=$('#monthlyReportYear');
+ reportYearOptions(yearSel,yearSet,currentYear); reportYearOptions(monthSel,yearSet,currentYear);
+ const yearlyFlights=flights.filter(f=>(f.date||'').slice(0,4)===yearSel.value);
+ const yearlyMetrics=[['Year',yearSel.value||'—'],['Flights',yearlyFlights.length],['Total',h('duration',yearlyFlights)],['Dual',h('dual',yearlyFlights)],['PIC',h('pic',yearlyFlights)],['Cross Country',h('xc',yearlyFlights)],['Night',h('night',yearlyFlights)],['Instrument',timeStr(sum('instrument',yearlyFlights)+sum('simulatedInstrument',yearlyFlights))]];
+ $('#yearlyTable').innerHTML=yearlyMetrics.map(([label,value])=>statCard(label,value)).join('');
+ let ac={};flights.forEach(f=>{let k=f.registration||'Unspecified';(ac[k]??=[]).push(f)});
+ const aircraftRows=Object.entries(ac).map(([k,a])=>({registration:k,aircraftType:a[0].aircraftType||'—',flights:a.length,total:a.reduce((n,f)=>n+(Number(f.duration)||0),0),dual:a.reduce((n,f)=>n+(Number(f.dual)||0),0),pic:a.reduce((n,f)=>n+(Number(f.pic)||0),0)})).sort((a,b)=>b.total-a.total);
+ $('#aircraftTable').innerHTML=simpleTable(['Registration','Aircraft type','Flights','Total time','Dual','PIC'],aircraftRows.map(a=>[safe(a.registration),safe(a.aircraftType),a.flights,timeStr(a.total),timeStr(a.dual),timeStr(a.pic)]));
+ const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const monthlyFlights=flights.filter(f=>(f.date||'').slice(0,4)===monthSel.value);
+ const monthlyRows=monthNames.map((name,index)=>{
+   const key=`${monthSel.value}-${String(index+1).padStart(2,'0')}`;
+   const rows=monthlyFlights.filter(f=>(f.date||'').slice(0,7)===key);
+   return [
+     name,
+     rows.length,
+     h('duration',rows),
+     h('dual',rows),
+     h('pic',rows),
+     h('xc',rows),
+     h('night',rows),
+     timeStr(sum('instrument',rows)+sum('simulatedInstrument',rows))
+   ];
+ });
+ $('#monthTable').innerHTML=simpleTable(
+   ['Month','Flights','Total','Dual','PIC','Cross Country','Night','Instrument'],
+   monthlyRows
+ );
+}
+$('#yearlyReportYear').addEventListener('change',renderReports);
+$('#monthlyReportYear').addEventListener('change',renderReports);
+
+function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function blobToBase64(blob){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary)}
+function base64ToBlob(data,type){const binary=atob(data),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||'application/octet-stream'})}
+async function backup(){documents=await allDocumentsDB();const backupDocs=[];for(const d of documents){const copy={...d};if(d.attachment?.blob instanceof Blob){copy.attachment={name:d.attachment.name||'attachment',type:d.attachment.type||d.attachment.blob.type||'application/octet-stream',size:d.attachment.size??d.attachment.blob.size,dataBase64:await blobToBase64(d.attachment.blob)}}backupDocs.push(copy)}download('flight-logbook-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'flight-logbook-backup-v3-with-attachments',exportedAt:new Date().toISOString(),flights,documents:backupDocs},null,2),'application/json')}
+$('#exportBackup2').onclick=backup;$('#restore2').onclick=()=>{let i=$('#fileInput');i.accept='.json';i.dataset.mode='backup';i.click()};$('#openSettingsTop').onclick=()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$('#settings').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});};
+$('#importExcel').onclick=()=>{let i=$('#fileInput');i.accept='.xlsx,.xls,.csv,.json';i.dataset.mode='import';i.click()};
+function csvEscape(x){let s=String(x??'');return /[,"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function exportCSV(){let cols=['date','arrivalDate','registration','aircraftType','engineCategory','from','to','offBlock','onBlock','duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument','emergencySortie','instructor','takeoffs','landings','remarks'];let names=['Date of Flight','Arrival Date','Aircraft Registration','Aircraft Type','Engine Category','From','To','Off Block','On Block','Duration','Dual','PIC','Local PIC','Night PIC','Cross Country','Cross Country Dual','Day Dual','Night Dual','Night','Instrument','Simulated Instrument','Emergency Sortie','Instructor','Take-offs','Landings','Remarks'];let rows=[names,...flights.map(f=>cols.map(k=>['duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument'].includes(k)?timeStr(f[k]):f[k]??''))];download('flight-logbook.csv','\ufeff'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+$('#exportCsv').onclick=$('#quickExport').onclick=exportCSV;
+function parseCSV(text){let rows=[],row=[],s='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){s+='"';i++}else if(c==='"')q=false;else s+=c}else{if(c==='"')q=true;else if(c===','){row.push(s);s=''}else if(c==='\n'){row.push(s.replace(/\r$/,''));rows.push(row);row=[];s=''}else s+=c}}if(s.length||row.length){row.push(s.replace(/\r$/,''));rows.push(row)}return rows}
+function keynorm(s){return String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function mapRow(obj){
+ let pairs=Object.entries(obj),get=names=>{for(let n of names){let found=pairs.find(([k,v])=>keynorm(k)===keynorm(n));if(found&&found[1]!==''&&found[1]!==null&&found[1]!==undefined)return found[1]}for(let n of names){let nn=keynorm(n),found=pairs.find(([k,v])=>keynorm(k).includes(nn)&&v!==''&&v!==null&&v!==undefined);if(found)return found[1]}return ''};
+ let duration=get(['duration','totaltime','flighttime','totalflighttime','airtime','blocktime','total']);let f={id:uid(),date:normalDate(get(['date','flightdate','day'])),registration:String(get(['registration','aircraftregistration','aircraftreg','reg','aircraft'])).trim().toUpperCase(),aircraftType:String(get(['aircrafttype','type','aircraftmodel'])),engineCategory:/^(me|multi|multi-engine|multiengine)$/i.test(String(get(['enginecategory','engine category','seme','engine'])) )?'ME':(/^(se|single|single-engine|singleengine)$/i.test(String(get(['enginecategory','engine category','seme','engine'])))?'SE':''),from:String(get(['from','departure','departureaerodrome','dep','departureairport'])),to:String(get(['to','arrival','destination','arrivalaerodrome','dest','arrivalairport'])),offBlock:String(get(['offblock','takeofftime','departuretime'])),onBlock:String(get(['onblock','landingtime','arrivaltime'])),duration:parseTime(duration),dual:parseTime(get(['dual','dualreceived','dualflight'])),pic:parseTime(get(['pic','pilotincommand'])),localPic:parseTime(get(['localpic','localpilotincommand'])),nightPic:parseTime(get(['nightpic','nightpilotincommand'])),xc:parseTime(get(['xc','crosscountry','crosscountrytime'])),crossCountryDual:parseTime(get(['crosscountrydual','xcdual'])),crossCountryPic:parseTime(get(['crosscountrypic','xcpic'])),dayDual:parseTime(get(['daydual','daydualreceived'])),nightDual:parseTime(get(['nightdual','nightdualreceived'])),night:parseTime(get(['night','nighttime'])),instrument:parseTime(get(['instrument','instrumenttime','actualinstrument','if'])),simulatedInstrument:parseTime(get(['simulatedinstrument','hood','hoodtime'])),emergencySortie:/^(yes|true|1|y)$/i.test(String(get(['emergenciessortie','emergency sortie','emergency','emergencysortie']))),instructor:String(get(['instructor','examiner'])),takeoffs:Number(get(['takeoffs','takeoff','nooftakeoffs']))||0,landings:Number(get(['landings','landing','nooflandings']))||0,remarks:String(get(['remarks','comments','route','exercise','notes']))};
+ // Avoid accidentally mapping aircraft type to registration when no dedicated registration column exists.
+ if(!f.date&&!f.registration&&!f.duration) return null;
+ return f}
+async function importRows(rows){if(!rows.length)throw Error('No rows found.');let headerIndex=rows.findIndex(r=>r.some(c=>['date','flightdate','aircraft','registration','duration','totaltime','flighttime'].includes(keynorm(c))));if(headerIndex<0)headerIndex=0;let headers=rows[headerIndex].map((x,i)=>String(x||`Column ${i+1}`).trim());let incoming=[];for(let r of rows.slice(headerIndex+1)){if(!r.some(x=>String(x??'').trim()))continue;let o={};headers.forEach((h,i)=>o[h]=r[i]??'');let f=mapRow(o);if(f)incoming.push(f)}if(!incoming.length)throw Error('No flight rows detected. Check that the first row contains column headings.');for(let f of incoming)await saveDB(f);await refresh();return incoming.length}
+async function readXlsx(arrayBuffer){
+ // Small built-in XLSX reader: first worksheet, shared strings, inline strings and numeric cells.
+ const bytes=new Uint8Array(arrayBuffer), view=new DataView(arrayBuffer);
+ function u16(o){return view.getUint16(o,true)}function u32(o){return view.getUint32(o,true)}
+ let eocd=-1;for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65557);p--){if(u32(p)===0x06054b50){eocd=p;break}}if(eocd<0)throw Error('This does not look like an .xlsx file.');
+ let count=u16(eocd+10),pos=u32(eocd+16),files={};
+ async function inflate(data,method){if(method===0)return data;if(method!==8)throw Error('Unsupported compression in workbook.');if(!('DecompressionStream'in window))throw Error('This browser cannot unpack XLSX files. Try CSV import instead.');let ds=new DecompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+ for(let n=0;n<count;n++){if(u32(pos)!==0x02014b50)break;let method=u16(pos+10),csize=u32(pos+20),nlen=u16(pos+28),elen=u16(pos+30),clen=u16(pos+32),lo=u32(pos+42),name=new TextDecoder().decode(bytes.slice(pos+46,pos+46+nlen));let lp=lo,ln=u16(lp+26),le=u16(lp+28),start=lp+30+ln+le;files[name]=await inflate(bytes.slice(start,start+csize),method);pos+=46+nlen+elen+clen}
+ const dec=name=>files[name]?new TextDecoder().decode(files[name]):'';
+ const xml=s=>new DOMParser().parseFromString(s,'application/xml');
+ let shared=[];if(files['xl/sharedStrings.xml']){let d=xml(dec('xl/sharedStrings.xml'));shared=[...d.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}
+ let sheetName='xl/worksheets/sheet1.xml';let wb=xml(dec('xl/workbook.xml'));let sheets=wb.getElementsByTagName('sheet');if(sheets.length){let relId=sheets[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let rels=xml(dec('xl/_rels/workbook.xml.rels'));let rel=[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===relId);if(rel){let target=rel.getAttribute('Target').replace(/^\//,'');sheetName=target.startsWith('xl/')?target:'xl/'+target}}
+ let d=xml(dec(sheetName));if(!dec(sheetName))throw Error('Could not read the first worksheet. Save the workbook as .xlsx or CSV and try again.');
+ let rows=[];for(let row of [...d.getElementsByTagName('row')]){let cells=[...row.children].filter(x=>x.localName==='c'),vals=[];for(let c of cells){let ref=c.getAttribute('r')||'',letters=(ref.match(/[A-Z]+/)||['A'])[0],col=0;for(let ch of letters)col=col*26+ch.charCodeAt(0)-64;col--;let v=c.getElementsByTagName('v')[0]?.textContent??'';if(c.getAttribute('t')==='s')v=shared[Number(v)]??'';else if(c.getAttribute('t')==='inlineStr')v=[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');vals[col]=v}rows.push(vals)}
+ return rows
+}
+$('#fileInput').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;let mode=e.target.dataset.mode||'import';try{if(mode==='backup'||file.name.toLowerCase().endsWith('.json')){let data=JSON.parse(await file.text());let arr=Array.isArray(data)?data:data.flights;if(!Array.isArray(arr))throw Error('Backup JSON does not contain a flights array.');let docs=Array.isArray(data.documents)?data.documents:[];if(!confirm(`Import/restore ${arr.length} flight records and ${docs.length} documents? Existing entries with different IDs will remain.`))return;for(let x of arr){let f={...x,id:x.id||uid()};for(let k of ['duration','dual','pic','localPic','nightPic','xc','crossCountryDual','crossCountryPic','dayDual','nightDual','night','instrument','simulatedInstrument'])if(typeof f[k]==='string')f[k]=parseTime(f[k]);await saveDB(f)}for(let x of docs){let restored={...x,id:x.id||uid()};if(restored.attachment?.dataBase64){restored.attachment={name:restored.attachment.name||'attachment',type:restored.attachment.type||'application/octet-stream',size:restored.attachment.size||0,blob:base64ToBlob(restored.attachment.dataBase64,restored.attachment.type)}}await saveDocumentDB(restored)}await refresh();const attachmentCount=docs.filter(d=>d.attachment?.dataBase64||d.attachment?.blob).length;toast(`Restored ${arr.length} flights, ${docs.length} documents and ${attachmentCount} attachments.`)}else{let rows;if(file.name.toLowerCase().endsWith('.csv'))rows=parseCSV(await file.text());else rows=await readXlsx(await file.arrayBuffer());let n=await importRows(rows);toast(`Imported ${n} flight rows. Please verify totals.`)}}catch(err){alert('Import failed: '+err.message)}finally{e.target.value='';e.target.dataset.mode='import'}});
+$('#deleteAll').onclick=async()=>{if(confirm('Delete ALL flight records saved in this browser? Export a backup first if needed.')&&confirm('Final confirmation: permanently delete all local flight entries?')){await clearDB();await refresh();toast('All local entries deleted.')}};
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').classList.remove('hidden')});$('#installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').classList.add('hidden')}else toast('Use the browser menu and choose Install app / Add to Home screen.')};
+
+(()=>{const root=$('#calculatorRoot'),main=$('#calcMain'),secondary=$('#calcSecondary'),error=$('#calcError'),conversion=$('#calcConversion');let expression='',mode='general',unit='',timeBuffer='',timeParts=[],timeGroups=[],pendingOperator=null,timeResult=null,justEvaluated=false,calcHistory=[];const unitMs={hour:3600000,min:60000,sec:1000,ms:1},unitLabel={hour:'hour',min:'min',sec:'sec',ms:'milli sec'};const fmt=n=>Number.isFinite(n)?String(Number(n.toFixed(8))):'Invalid';
+function totalTime(){if(!timeGroups.length)return 0;let total=timeGroups[0].ms;for(let i=1;i<timeGroups.length;i++)total=timeGroups[i].op==='-'?total-timeGroups[i].ms:total+timeGroups[i].ms;return total}
+function show(){if(mode==='time'){if(timeResult!==null){main.textContent=autoTime(timeResult);secondary.textContent='';main.classList.remove('calc-result-pop');void main.offsetWidth;main.classList.add('calc-result-pop');return}main.classList.remove('calc-result-pop');let line=timeParts.join(' ');if(timeBuffer!=='')line+=(line?' ':'')+timeBuffer;main.textContent=line||'0';let total=timeGroups.length?totalTime():0;secondary.textContent=timeGroups.length?autoTime(total):''}else{main.classList.remove('calc-result-pop');main.textContent=expression||'0';secondary.textContent=''}}
+function autoTime(ms){if(!Number.isFinite(ms))return 'Invalid';let sign=ms<0?'-':'';let w=Math.abs(Math.round(ms)),h=Math.floor(w/3600000);w%=3600000;let m=Math.floor(w/60000);w%=60000;let s=Math.floor(w/1000),mm=w%1000;let p=[];if(h)p.push(h+' hour'+(h===1?'':'s'));if(m)p.push(m+' min');if(s)p.push(s+' sec');if(mm)p.push(mm+' ms');return sign+(p.join(' ')||'0 ms')}
+function evaluate(expr){let t=expr.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/]/g)||[];if(t.join('')!==expr.replace(/\s/g,''))throw Error();let i=0;function factor(){let x=t[i++];if(x==='('){let v=term();if(t[i++]!==')')throw Error();return v}if(x==='-')return-factor();if(x==='+')return factor();if(x===undefined||!/^(\d+\.?\d*|\.\d+)$/.test(x))throw Error();return Number(x)}function term(){let v=factor();while(t[i]==='*'||t[i]==='/'){let op=t[i++],n=factor();v=op==='*'?v*n:v/n}return v}let v=term();while(t[i]==='+'||t[i]==='-'){let op=t[i++],n=term();v=op==='+'?v+n:v-n}if(i!==t.length||!Number.isFinite(v))throw Error();return v}
+function reset(){expression='';mode='general';unit='';timeBuffer='';timeParts=[];timeGroups=[];pendingOperator=null;timeResult=null;justEvaluated=false;error.textContent='';conversion.classList.add('hidden');conversion.innerHTML='';$$('[data-unit]').forEach(b=>b.classList.remove('selected'));$('[data-calc="history"]')?.classList.remove('history-active');show()}
+function invalid(message='Invalid input: enter a number followed by a time unit.'){error.textContent=message;secondary.textContent=''}
+function recordHistory(input,result){calcHistory.unshift({input,result,at:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});calcHistory=calcHistory.slice(0,10)}
+function renderHistory(){if(!calcHistory.length){conversion.innerHTML='<div class="conversion-row"><span>No calculations yet</span><strong>—</strong></div>'}else{conversion.innerHTML='<div style="font-weight:800;margin-bottom:8px;color:#18365f">Recent calculations</div>'+calcHistory.map((item,i)=>`<div class="conversion-row"><span><strong>${i+1}.</strong> ${item.input}<small style="display:block;color:#718096">${item.at}</small></span><strong>${item.result}</strong></div>`).join('')}conversion.classList.remove('hidden');$('[data-calc="history"]').classList.add('history-active')}
+
+function close(){root.classList.add('hidden');root.setAttribute('aria-hidden','true')}
+$('#openCalculator').addEventListener('click',()=>{reset();root.classList.remove('hidden');root.setAttribute('aria-hidden','false')});$('#closeCalculator').addEventListener('click',close);root.addEventListener('click',e=>{if(e.target===root)close()});
+root.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>{let k=b.dataset.key;error.textContent='';conversion.classList.add('hidden');if(mode==='time'){if(timeResult!==null){timeParts=[];timeGroups=[];timeBuffer='';pendingOperator=null;timeResult=null}if(k==='+'||k==='-'){if(timeBuffer!==''||!timeGroups.length||pendingOperator){invalid('Choose a time unit before adding or subtracting.');return}pendingOperator=k;timeParts.push(k);show();return}if(!/[0-9.]/.test(k)||k.length!==1){invalid('Use time units for time calculations.');return}if(k==='.'&&timeBuffer.includes('.'))return;timeBuffer=(timeBuffer==='0'&&k!=='.')?k:timeBuffer+k;show();return}if(justEvaluated&&!'+-*/'.includes(k))expression='';expression+=k;justEvaluated=false;show()}));
+root.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>{error.textContent='';conversion.classList.add('hidden');const chosen=b.dataset.unit;if(mode==='time'&&timeResult!==null){timeParts=[];timeGroups=[];timeBuffer='';pendingOperator=null;timeResult=null}if(mode==='general'){if(/[+*/()]|.-/.test(expression)){invalid('Clear the normal calculation before entering time values.');return}timeBuffer=expression.trim()===''?'0':expression;mode='time';expression='';}if(timeBuffer===''){invalid('Enter a number before choosing the time unit.');return}let value=Number(timeBuffer);if(!Number.isFinite(value)){invalid();return}let op=pendingOperator||'+';let ms=value*unitMs[chosen];if(!timeGroups.length||pendingOperator){timeGroups.push({op,ms})}else{timeGroups[timeGroups.length-1].ms+=ms}timeParts.push(value+' '+unitLabel[chosen]);timeBuffer='';pendingOperator=null;unit=chosen;justEvaluated=false;$$('[data-unit]').forEach(x=>x.classList.toggle('selected',x===b));show()}));
+root.querySelectorAll('[data-calc]').forEach(b=>b.addEventListener('click',()=>{let a=b.dataset.calc;error.textContent='';if(a==='clear'){reset();return}if(a==='back'){if(mode==='time'){if(timeBuffer!==''){timeBuffer=timeBuffer.slice(0,-1)}else if(pendingOperator){pendingOperator=null;timeParts.pop()}else if(timeParts.length){timeParts.pop();timeGroups.pop()}}else expression=expression.slice(0,-1);show();return}if(a==='history'){renderHistory();return}if(a==='percent'){if(mode==='time'){if(timeBuffer!=='')timeBuffer=String(Number(timeBuffer)/100);else invalid('Enter a number before pressing percent.')}else{try{expression=fmt(evaluate(expression)/100)}catch{invalid('Invalid calculation.')}}show();return}if(a==='equals'){if(mode==='time'){if(timeBuffer!==''||pendingOperator){invalid('Choose a time unit for the current number first.');return}let result=totalTime();if(result<0){invalid('The result cannot be a negative time.');return}let original=timeParts.join(' ');recordHistory(original,autoTime(result));timeResult=result;justEvaluated=true;show();return}try{let original=expression;let answer=fmt(evaluate(expression));recordHistory(original,answer);expression=answer;justEvaluated=true;show()}catch{invalid('Invalid calculation.')}return}if(a==='convert'){if(mode!=='time'||!timeGroups.length){error.textContent='Enter a time value first.';return}if(timeBuffer!==''||pendingOperator){error.textContent='Choose a time unit for the current number first.';return}let ms=totalTime(),rows=[['Hours',fmt(ms/3600000)],['Minutes',fmt(ms/60000)],['Seconds',fmt(ms/1000)],['Milliseconds',fmt(ms)]];conversion.innerHTML=rows.map(([k,v])=>`<div class="conversion-row"><span>${k}</span><strong>${v}</strong></div>`).join('');conversion.classList.remove('hidden')}}));show()})();
+
+(async()=>{try{db=await openDB();await refresh()}catch(e){console.error('Flight Logbook database startup failed:',e);alert('Flight Logbook could not load its local database or records. Your saved data has not been intentionally deleted. Close other Flight Logbook tabs/apps, reopen this page, and if the problem continues send this error: '+(e&&e.message?e.message:String(e)))}})();
 </script>
-</body>
-</html>
+</body></html>
