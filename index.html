@@ -642,6 +642,29 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:1
 .date-range-modal .toolbar button{flex:1;min-height:46px;border-radius:13px}
 @media(max-width:480px){.date-range-modal .formgrid{grid-template-columns:1fr}}
 
+
+/* Five-icon floating capsule navigation */
+@media(max-width:900px){
+ .tabs{position:fixed!important;z-index:30!important;left:15px!important;right:15px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:560px!important;margin:0 auto!important;padding:8px 10px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;align-items:center!important;border:1px solid rgba(204,220,242,.95)!important;border-radius:28px!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(31,56,100,.17)!important}
+ .tab{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;padding:0!important;border:1px solid transparent!important;border-radius:17px!important;background:transparent!important;color:#61718b!important;white-space:nowrap!important;overflow:hidden!important}
+ .tab svg{display:block!important;width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:none}
+ .tab.active{background:#e3eeff!important;border-color:#c8dcff!important;color:#175bb4!important;box-shadow:0 3px 10px #175bb416!important}
+ .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:901px){.tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:18px;width:min(520px,calc(100% - 32px));padding:7px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border:1px solid #d5e2f3;border-radius:28px;background:rgba(255,255,255,.96);box-shadow:0 8px 28px rgba(31,56,100,.17)}.tab{display:flex;align-items:center;justify-content:center;height:48px;padding:0;border-radius:18px}.tab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wrap{padding-bottom:100px}}
+.monthly-inline-block{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.monthly-inline-heading{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px}.monthly-inline-totals{display:flex;flex-wrap:wrap;align-items:center;gap:7px 15px}.monthly-inline-item{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;font-size:13px;color:var(--muted)}.monthly-inline-item strong{font-size:14px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}.monthly-inline-item.primary-total strong{color:var(--blue)}
+.monthly-month-field{max-width:280px}.monthly-month-field input{min-height:48px;border:1px solid #cbdcf1;border-radius:14px;background:linear-gradient(180deg,#fff,#f7faff);padding:11px 14px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 #e0eaf7,0 4px 10px rgba(31,76,135,.06)}
+.monthly-total-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.monthly-total-grid .stat{min-width:0}.monthly-total-grid .value{font-size:21px}
+#submissionSorties .logbook-wrap{margin-top:12px}.accumulated-total-wrap{margin-top:10px}.accumulated-total-wrap .logbook-table{min-width:100%;}
+/* One shared horizontal scroller contains the sorties table (including COLUMN TOTALS) and ACCUMULATED TOTALS. */
+#submissionSharedScroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;}
+#submissionSharedScroll .logbook-wrap{width:max-content;max-width:none;overflow:visible!important;}
+#submissionSharedScroll .logbook-table{min-width:1705px!important;width:1705px!important;max-width:none!important;table-layout:fixed!important;}
+#submissionSharedScroll #submissionSorties .logbook-wrap{margin-top:12px;}
+#submissionSharedScroll #submissionAccumulatedRow .logbook-wrap{margin-top:10px;}
+@media(max-width:600px){.monthly-total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.monthly-total-grid .stat{padding:12px}.monthly-total-grid .value{font-size:19px}}
+@media print{.tabs{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -650,8 +673,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:1
  <div class="brand"><div class="logo">✈</div><div><h1>Flight Logbook</h1><p>Private, local-first flight records · Works offline</p></div></div>
  <div class="actions"><button id="installBtn" class="hidden">Install app</button><button id="importExcel" class="primary">Import Excel / CSV</button><button id="openSettingsTop" type="button">Settings &amp; help</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv,.json" class="hidden"></div>
 </header>
-<nav class="tabs">
- <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="flights">Flight entries</button><button class="tab" data-tab="reports">Reports</button><button class="tab" data-tab="documents">Documents</button>
+<nav class="tabs" aria-label="Main navigation">
+ <button class="tab active" data-tab="dashboard" aria-label="Dashboard" title="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></button>
+ <button class="tab" data-tab="flights" aria-label="Flight entries" title="Flight entries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 13.6 9l6.9 4.1v1.8l-7.1-1.8.7 5.1 2.1 1.3v1.3L12 19.7l-4.2 1.1v-1.3l2.1-1.3.7-5.1-7.1 1.8v-1.8L10.4 9 12 2.5Z"/></svg></button>
+ <button class="tab" data-tab="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16"/><rect x="5.5" y="12.5" width="3.5" height="8" rx=".8"/><rect x="10.25" y="8.5" width="3.5" height="12" rx=".8"/><rect x="15" y="4.5" width="3.5" height="16" rx=".8"/></svg></button>
+ <button class="tab" data-tab="documents" aria-label="Documents" title="Documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3.5 9h17"/></svg></button>
+ <button class="tab" data-tab="monthly" aria-label="Monthly Logbook Submission" title="Monthly Logbook Submission"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 5.5A2.5 2.5 0 0 1 5.5 3H12v18H5.5A2.5 2.5 0 0 0 3 23zM21 5.5A2.5 2.5 0 0 0 18.5 3H12v18h6.5A2.5 2.5 0 0 1 21 23z"/><path d="m6.5 8 1.5 1.5L10 7.5M14 8h3M14 11h3"/></svg></button>
 </nav>
 <main id="dashboard" class="view">
  <section class="panel career-panel">
@@ -751,6 +778,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:1
   <div id="documentTable" style="margin-top:12px"></div>
  </section>
 </main>
+<main id="monthly" class="view hidden">
+ <section class="panel monthly-head-panel">
+  <div class="section-head"><div><div class="eyebrow">FLIGHT LOGBOOK · MONTHLY</div><h2 style="margin:3px 0 0">Monthly Logbook Submission</h2><div class="muted small">Review this month's sorties and your updated cumulative totals.</div></div></div>
+  <div class="field monthly-month-field" style="margin-top:16px"><label for="submissionMonth">Select month</label><input id="submissionMonth" type="month"></div>
+ </section>
+ <section class="panel"><div class="section-head"><div><h2 id="submissionSortiesTitle">Selected month sorties</h2><div class="muted small">Uses the same flight-entry details and layout as Flight Entries.</div></div><span class="pill" id="submissionFlightCount">0 sorties</span></div><div id="submissionSharedScroll"><div id="submissionSorties"></div><div id="submissionAccumulatedRow"></div></div></section>
+</main>
 <main id="settings" class="view hidden">
  <section class="panel"><h2>Data & privacy</h2><p>Flight and document records are saved in this browser on this device. This app does not send records to a server. Use <b>Backup</b> regularly and keep the backup file somewhere safe.</p><div class="toolbar"><button id="exportBackup2">Download JSON backup</button><button id="restore2">Restore JSON backup</button><button class="danger" id="deleteAll">Delete all local flights</button></div></section>
  <section class="panel"><h2>Excel import format</h2><p>Import an <b>.xlsx</b> workbook or <b>.csv</b> file. The app reads the first worksheet and tries to match common column names. The first row should contain headers. After importing, inspect the entries and totals.</p><p>Recognised headings include: Date, Aircraft / Registration, Type, From / Departure, To / Arrival, Total Time / Duration, Dual, PIC, Local PIC, Night PIC, Cross Country / XC, Cross Country Dual/PIC, Day Dual, Night Dual, Night, Instrument / IF, Emergency Sortie, Pilot in Command, Co-Pilot or Student, Take-offs, Landings, Instructional Exercise.</p><p class="notice">If your existing Excel file uses unusual headings or stores flight time in Excel time format, import a copy first and verify the results. Import adds records; it does not automatically delete existing records.</p></section>
@@ -840,8 +874,9 @@ function sum(key,arr=flights){return arr.reduce((a,f)=>a+(Number(f[key])||0),0)}
 function totalMinutes(f){return Number(f.duration)||0}
 function h(key,arr=flights){return timeStr(sum(key,arr))}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function switchTab(tab){$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==tab));$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='flights')renderFlights();if(tab==='reports')renderReports();if(tab==='documents')renderDocuments();if(tab==='dashboard')renderDashboard();window.scrollTo(0,0)}
+function switchTab(tab){$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==tab));$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='flights')renderFlights();if(tab==='reports')renderReports();if(tab==='documents')renderDocuments();if(tab==='dashboard')renderDashboard();if(tab==='monthly')renderMonthlySubmission();window.scrollTo(0,0)}
 $$('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('#submissionMonth')?.addEventListener('change',renderMonthlySubmission);
 $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
 function isME(f){if(f.engineCategory==='ME')return true;if(f.engineCategory==='SE')return false;let t=String(f.aircraftType||'').toLowerCase();return /\b(me|multi|multiengine|multi-engine|twin|da ?42|p2006t)\b/.test(t)}
 function latestDate(arr, predicate=()=>true){return arr.filter(f=>f.date&&predicate(f)).map(f=>f.date).sort().pop()||''}
@@ -926,7 +961,7 @@ function flightEntrySequenceMap(){
  const chronological=[...flights].sort(compareFlightsChronological);
  return new Map(chronological.map((f,index)=>[f.id,index+1]));
 }
-function tableHTML(arr,actions=true){
+function tableHTML(arr,actions=true,includeTotals=false){
  const val=x=>safe(x===undefined||x===null||x===''?'—':String(x));
  const tm=k=>timeStr(+k||0);
  const chronological=[...flights].sort(compareFlightsChronological);
@@ -936,13 +971,21 @@ function tableHTML(arr,actions=true){
  const simulated=f=>Number(f.simulatedInstrument)||0;
  const rows=arr.map(f=>`<tr>${actions?`<td class="num-cell">${serialById.get(f.id)||'—'}</td>`:''}<td>${val(fmtDate(f.date))}<div class="subcell">${f.arrivalDate&&f.arrivalDate!==f.date?'Arr. '+val(fmtDate(f.arrivalDate)):''}</div></td><td><strong>${val(f.registration)}</strong></td><td>${val(f.aircraftType)}<div class="subcell">${val(f.engineCategory||'SE')}</div></td><td>${val(f.from)}<div class="subcell">Off: ${val(f.offBlock)}</div></td><td>${val(f.to)}<div class="subcell">On: ${val(f.onBlock)}</div></td><td class="time-cell"><strong>${tm(f.duration)}</strong></td><td class="time-cell">${tm(f.dual)}</td><td class="time-cell">${tm(f.pic)}</td><td class="time-cell">${tm(f.xc)}</td><td class="time-cell">${tm(f.night)}</td><td class="time-cell">${tm(actual(f))}</td><td class="time-cell">${tm(simulated(f))}</td><td class="num-cell">${val(f.takeoffs??0)}</td><td class="num-cell">${val(f.landings??0)}</td><td>${val(f.pilotInCommand||f.instructor)}</td><td>${val(f.coPilotStudent||f.copilotStudent||f.studentPilot||f.studentName)}</td><td class="exercise-cell">${val(f.instructionalExercises||f.remarks)}</td>${actions?`<td class="action-cell"><button data-edit="${safe(f.id)}">Edit</button><button class="danger" data-delete="${safe(f.id)}">Delete</button></td>`:''}</tr>`).join('');
  let totals='';
- if(actions){
-   totals=`<tr class="flight-total-row"><td colspan="6"><strong>${$('#flightCategoryFilter')?.value ? 'FILTERED TOTAL' : 'COLUMN TOTALS'}</strong><span class="total-count">${arr.length} flights</span></td><td class="time-cell">${total('duration')}</td><td class="time-cell">${total('dual')}</td><td class="time-cell">${total('pic')}</td><td class="time-cell">${total('xc')}</td><td class="time-cell">${total('night')}</td><td class="time-cell">${timeStr(arr.reduce((n,f)=>n+actual(f),0))}</td><td class="time-cell">${timeStr(arr.reduce((n,f)=>n+simulated(f),0))}</td><td class="num-cell">${arr.reduce((n,f)=>n+(Number(f.takeoffs)||0),0)}</td><td class="num-cell">${arr.reduce((n,f)=>n+(Number(f.landings)||0),0)}</td><td colspan="3">${$('#flightCategoryFilter')?.value ? safe($('#flightCategoryFilter').selectedOptions[0]?.textContent||'Filtered') : 'All entries'}</td><td></td></tr>`;
+ if(actions||includeTotals){
+   totals=`<tr class="flight-total-row"><td colspan="${actions?6:5}"><strong>${$('#flightCategoryFilter')?.value ? 'FILTERED TOTAL' : 'COLUMN TOTALS'}</strong><span class="total-count">${arr.length} flights</span></td><td class="time-cell">${total('duration')}</td><td class="time-cell">${total('dual')}</td><td class="time-cell">${total('pic')}</td><td class="time-cell">${total('xc')}</td><td class="time-cell">${total('night')}</td><td class="time-cell">${timeStr(arr.reduce((n,f)=>n+actual(f),0))}</td><td class="time-cell">${timeStr(arr.reduce((n,f)=>n+simulated(f),0))}</td><td class="num-cell">${arr.reduce((n,f)=>n+(Number(f.takeoffs)||0),0)}</td><td class="num-cell">${arr.reduce((n,f)=>n+(Number(f.landings)||0),0)}</td><td colspan="3">${actions&&$('#flightCategoryFilter')?.value ? safe($('#flightCategoryFilter').selectedOptions[0]?.textContent||'Filtered') : 'All entries'}</td>${actions?'<td></td>':''}</tr>`;
  }
- return `<div class="tablewrap logbook-wrap"><table class="logbook-table"><thead>
+ const submissionColumnGroup=`<colgroup><col style="width:90px"><col style="width:90px"><col style="width:110px"><col style="width:120px"><col style="width:120px"><col style="width:75px"><col style="width:70px"><col style="width:70px"><col style="width:90px"><col style="width:70px"><col style="width:80px"><col style="width:80px"><col style="width:75px"><col style="width:75px"><col style="width:130px"><col style="width:140px"><col style="width:220px"></colgroup>`;
+ return `<div class="tablewrap logbook-wrap" ${actions?'':'id=\"submissionSortiesScroll\"'}><table class="logbook-table">${actions?'':submissionColumnGroup}<thead>
  <tr class="group-head">${actions?'<th rowspan="2">S. No.</th>':''}<th rowspan="2">Date of flight</th><th colspan="2">Aircraft</th><th colspan="2">Flight details</th><th rowspan="2">Total time</th><th colspan="4">Flight time</th><th colspan="2">Instrument</th><th colspan="2">Take-offs / landings</th><th colspan="3">Crew & exercise</th>${actions?'<th rowspan="2">Actions</th>':''}</tr>
  <tr><th>Registration</th><th>Type / SE-ME</th><th>Departure</th><th>Arrival</th><th>Dual</th><th>PIC</th><th>Cross-country</th><th>Night</th><th>Actual</th><th>Simulated</th><th>Take-offs</th><th>Landings</th><th>Pilot in Command</th><th>Co-Pilot / Student</th><th>Instructional Exercise</th></tr>
  </thead><tbody>${rows}${totals}</tbody></table></div>`
+}
+function accumulatedTotalsTable(arr,label='ACCUMULATED TOTALS'){
+ const total=k=>timeStr(arr.reduce((n,f)=>n+(Number(f[k])||0),0));
+ const actual=arr.reduce((n,f)=>n+(Number(f.actualInstrument??f.instrument)||0),0);
+ const simulated=arr.reduce((n,f)=>n+(Number(f.simulatedInstrument)||0),0);
+ const count=k=>arr.reduce((n,f)=>n+(Number(f[k])||0),0);
+ return `<div id="submissionAccumulatedScroll" class="tablewrap logbook-wrap accumulated-total-wrap"><table class="logbook-table"><colgroup><col style="width:90px"><col style="width:90px"><col style="width:110px"><col style="width:120px"><col style="width:120px"><col style="width:75px"><col style="width:70px"><col style="width:70px"><col style="width:90px"><col style="width:70px"><col style="width:80px"><col style="width:80px"><col style="width:75px"><col style="width:75px"><col style="width:130px"><col style="width:140px"><col style="width:220px"></colgroup><tbody><tr class="flight-total-row"><td colspan="5"><strong>${label}</strong><span class="total-count">${arr.length} flights</span></td><td class="time-cell">${total('duration')}</td><td class="time-cell">${total('dual')}</td><td class="time-cell">${total('pic')}</td><td class="time-cell">${total('xc')}</td><td class="time-cell">${total('night')}</td><td class="time-cell">${timeStr(actual)}</td><td class="time-cell">${timeStr(simulated)}</td><td class="num-cell">${count('takeoffs')}</td><td class="num-cell">${count('landings')}</td><td colspan="3">ALL ENTRIES</td></tr></tbody></table></div>`;
 }
 function flightHasCategory(f,category){
  const positive=k=>(Number(f[k])||0)>0;
@@ -1091,6 +1134,43 @@ function reportYearOptions(select, years, preferred){
  else if(years.includes(String(preferred))) select.value=String(preferred);
  else if(years.length) select.value=years[0];
 }
+function submissionMonthKey(){return $('#submissionMonth')?.value||localISODate(new Date()).slice(0,7)}
+function monthlyMetrics(arr){
+ const actual=f=>Number(f.actualInstrument??f.instrument)||0;
+ const simulated=f=>Number(f.simulatedInstrument)||0;
+ const metrics=[['Total flight time',a=>sum('duration',a)],['PIC',a=>sum('pic',a)],['Dual',a=>sum('dual',a)],['Cross-country',a=>sum('xc',a)],['Night',a=>sum('night',a)],['Instrument total',a=>a.reduce((n,f)=>n+actual(f)+simulated(f),0)],['Actual instrument',a=>a.reduce((n,f)=>n+actual(f),0)],['Simulated instrument',a=>a.reduce((n,f)=>n+simulated(f),0)],['Day dual',a=>sum('dayDual',a)],['Night dual',a=>sum('nightDual',a)],['Cross-country dual',a=>sum('crossCountryDual',a)],['Cross-country PIC',a=>sum('crossCountryPic',a)],['Local PIC',a=>sum('localPic',a)],['Night PIC',a=>sum('nightPic',a)],['Take-offs',a=>sum('takeoffs',a)],['Landings',a=>sum('landings',a)]];
+ return metrics.map(([label,fn])=>({label,value:fn(arr),isCount:['Take-offs','Landings'].includes(label)}));
+}
+function submissionMetricLine(target,arr){
+ const metrics=monthlyMetrics(arr);
+ $(target).innerHTML=metrics.map((m,i)=>`<span class="monthly-inline-item ${i===0?'primary-total':''}"><span>${safe(m.label)}</span><strong>${m.isCount?m.value:timeStr(m.value)}</strong></span>`).join('');
+}
+function syncMonthlySubmissionScroll(){
+ const top=$('#submissionSortiesScroll'),bottom=$('#submissionAccumulatedScroll');
+ if(!top||!bottom)return;
+ if(top.dataset.syncBound==='1')return;
+ top.dataset.syncBound='1';bottom.dataset.syncBound='1';
+ let syncing=false;
+ const mirror=(source,target)=>{if(syncing)return;syncing=true;target.scrollLeft=source.scrollLeft;requestAnimationFrame(()=>{syncing=false;});};
+ top.addEventListener('scroll',()=>mirror(top,bottom),{passive:true});
+ bottom.addEventListener('scroll',()=>mirror(bottom,top),{passive:true});
+ }
+function renderMonthlySubmission(){
+ const picker=$('#submissionMonth');if(!picker)return;
+ if(!picker.value)picker.value=localISODate(new Date()).slice(0,7);
+ const key=picker.value;if(!/^\d{4}-\d{2}$/.test(key))return;
+ const [year,month]=key.split('-').map(Number);
+ const monthStart=`${key}-01`;
+ const monthEnd=localISODate(new Date(year,month,0));
+ const monthFlights=flights.filter(f=>flightDateKey(f)>=monthStart&&flightDateKey(f)<=monthEnd).sort(compareFlightsChronological);
+ const cumulativeFlights=flights.filter(f=>flightDateKey(f)<=monthEnd);
+ const monthLabel=new Date(year,month-1,1).toLocaleString('en',{month:'long',year:'numeric'});
+ $('#submissionSortiesTitle').textContent=`${monthLabel} sorties`;
+ $('#submissionFlightCount').textContent=`${monthFlights.length} ${monthFlights.length===1?'sortie':'sorties'}`;
+ $('#submissionSorties').innerHTML=monthFlights.length?tableHTML(monthFlights,false,true):'<div class="empty">No sorties recorded for this month.</div>';
+ $('#submissionAccumulatedRow').innerHTML=accumulatedTotalsTable(cumulativeFlights,`ACCUMULATED TOTALS · ${monthEnd}`);
+}
+
 function renderReports(){
  $('#reportStats').innerHTML=statCard('Flights',flights.length)+statCard('Total time',h('duration'))+statCard('Dual',h('dual'))+statCard('PIC',h('pic'))+statCard('XC',h('xc'))+statCard('Night',h('night'))+statCard('Instrument',timeStr(sum('instrument')+sum('simulatedInstrument')))+statCard('Landings',sum('landings'));
  const yearSet=[...new Set(flights.map(f=>(f.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b.localeCompare(a));
